@@ -1,5 +1,6 @@
 ---
 title: "04 - Describe Data"
+author: "Shirley Lois Gundugollu (s263753), Petros Gioutsos (s263499), Ana Valeria Garcia Lartigue (s263740), Lily-Rose Borgne (s254137), Grete Paat (s263483)"
 format: html
 editor: visual
 ---
