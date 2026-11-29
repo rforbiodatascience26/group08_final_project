@@ -5,48 +5,53 @@ format: html
 editor: visual
 ---
 
-# 01 - Load Data
-
-The first step in this project is downloading the data files used for the analyses. This document gets the raw files uploaded to Google Drive, because direct downloads from WHO would have been out of scope for this course due to its' technical difficulty.
+The first step in this project is downloading the data files used for the analyses. This document gets the raw files uploaded to Google Drive, because direct downloads from WHO would have been out of scope for this course due to its technical complexity.
 
 ## Load libraries
 
 ```{r}
-#| message: false
-
 library("tidyverse")
 library("here")
 ```
 
-## Load Raw Data
+## Define paths
+
+The raw-data folder, the name of the zip file and the download link are stored in variables, so they are defined once and reused below.
+
+```{r}
+raw_dir <- here("data/_raw/")
+data_file <- "data.zip"
+data_url <- "https://drive.google.com/uc?export=download&id=1b7DHLNFZ94zUnACNLonrgjN9fYtrdmOV"
+```
+
+## Download raw data
+
+As in lab 6, the folder is only created and the zip file only downloaded if they do not exist yet, so rendering the document again does not download the data again.
 
 ```{r}
 #| message: false
-#| warning: false
 
-# create the data directory programmatically
-dir.create(path = here("data"))
-dir.create(path = here("data/_raw"))
-
-# URL for where the data is uploaded and reasonably attainable, and a location to store the raw files
-data_url <- "https://drive.google.com/uc?export=download&id=1b7DHLNFZ94zUnACNLonrgjN9fYtrdmOV"
-zip_file <- here("data/_raw/data.zip")
-
-# download zipped folder
-download.file(url = data_url, 
-              destfile = zip_file, 
-              mode = "wb")
-
-# extract files from zipped folder
-measles_raw   <- read_csv(unz(zip_file, "measles_vaccine.csv"))
-mortality_raw <- read_csv(unz(zip_file, "under_5_mortality_rate.csv"))
-stunting_raw  <- read_csv(unz(zip_file, "stunting_prevalence.csv"))
+# create the data directory programmatically if it doesn't exist
+if( !dir.exists(raw_dir) ){
+  dir.create(path = raw_dir)
+}
+if( !file.exists(str_c(raw_dir, data_file)) ){
+  # download data
+  download.file(
+    url = data_url,
+    destfile = str_c(raw_dir, data_file),
+    mode = "wb"
+  )
+}
 ```
 
-## Store raw data in a dedicated folder
+## Extract files from zipped folder
+
+The three CSV files are extracted from the zip file into `data/_raw/`, where `02_clean.qmd` reads them.
 
 ```{r}
-write_tsv(x = mortality_raw, file = here("data/_raw/01_mortality_load.tsv"))
-write_tsv(x = measles_raw, file = here("data/_raw/01_measles_load.tsv"))
-write_tsv(x = stunting_raw, file = here("data/_raw/01_stunting_load.tsv"))
+unzip(
+  zipfile = str_c(raw_dir, data_file),
+  exdir = raw_dir
+)
 ```

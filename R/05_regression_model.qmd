@@ -5,14 +5,12 @@ format: html
 editor: visual
 ---
 
-# 05 - Linear Regression
-
-## Library Loading
+## Load libraries
 
 ```{r}
-library(tidyverse)
-library(here)
-library(broom)
+library("tidyverse")
+library("here")
+library("broom")
 ```
 
 ## Load Data

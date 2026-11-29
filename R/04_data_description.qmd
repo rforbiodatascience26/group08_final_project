@@ -5,9 +5,7 @@ format: html
 editor: visual
 ---
 
-# 04 - Describe Data
-
-## Library loading
+## Load libraries
 
 ```{r}
 library("tidyverse")
@@ -26,6 +24,11 @@ library("VennDiagram")
 To describe the data for analysis, both joined data frames are loaded for further exploration.
 
 ```{r}
+#| message: false
+
+mortality_clean <- read_tsv(file = here("data/02_dat_mortality.tsv"))
+measles_clean <- read_tsv(file = here("data/02_dat_measles.tsv"))
+stunting_clean <- read_tsv(file = here("data/02_dat_stunting.tsv"))
 inner_df <- read_tsv(file = here("data/03_dat_aug_inner.tsv"))
 left_df <- read_tsv(file = here("data/03_dat_aug_left.tsv"))
 ```
