@@ -1,81 +1,119 @@
 ---
 title: "02 - Clean Data"
+author: "Shirley Lois Gundugollu (s263753), Petros Gioutsos (s263499), Ana Valeria Garcia Lartigue (s263740), Lily-Rose Borgne (s254137), Grete Paat (s263483)"
 format: html
 editor: visual
 ---
 
-## Library Loading
+The second step of the project is getting the three raw WHO datasets into tidy format so they can be joined later. This means in our context that for each dataset we keep only the variables we need and give them descriptive names.
+
+## Load libraries
 
 ```{r}
-library(tidyverse)
-library(here)
+library("tidyverse")
+library("here")
 ```
 
-## Load Data
+## Load data
+
+We read the three raw CSV files that `01_load.qmd` extracted into `data/_raw/`.
 
 ```{r}
 #| message: false
 
-# gives Delimiter: "\t" message, mb worth resolving
-mortality_raw <- read_tsv(file = here("data/_raw/01_mortality_load.tsv"))
-measles_raw <- read_tsv(file = here("data/_raw/01_measles_load.tsv"))
-stunting_raw  <- read_tsv(file = here("data/_raw/01_stunting_load.tsv"))
+mortality_raw <- read_csv(file = here("data/_raw/under_5_mortality_rate.csv"))
+measles_raw <- read_csv(file = here("data/_raw/measles_vaccine.csv"))
+stunting_raw  <- read_csv(file = here("data/_raw/stunting_prevalence.csv"))
 ```
 
-## Clean Mortality Data
+## Clean mortality data
+
+Variables kept:
+
+-   `SpatialDimValueCode` → `country_code`: ISO3 country code
+-   `Location` → `country`: country name
+-   `ParentLocation` → `region`: WHO region (Kosovo has no WHO region and is labelled "Global")
+-   `Period` → `year`: year of the estimate
+-   `Value` → `mortality_rate`: probability of dying before age 5, per 1,000 live births
+
+Wrangling steps:
+
+-   The data has one row per country, year and sex (`Dim1`). We keep only "Both sexes", so there is one row per country and year.
 
 ```{r}
 mortality_clean <- mortality_raw |>
-  filter(Dim1 == "Both sexes") |> 
-  mutate(
-    mortality_rate = as.numeric(str_extract(Value, "^[0-9.]+"))
-  ) |>
+  # keep only both sexes, and not male / female
+  filter(Dim1 == "Both sexes") |>
   select(
     country_code = SpatialDimValueCode,
     country = Location,
     region = ParentLocation,
     year = Period,
-    mortality_rate
+    mortality_rate = FactValueNumeric
   )
 ```
 
-## Clean Measles Data
+## Clean measles data
+
+Variables kept:
+
+-   `SpatialDimValueCode` → `country_code`: ISO3 country code
+-   `Location` → `country`: country name
+-   `ParentLocation` → `region`: WHO region
+-   `Period` → `year`: year of the estimate
+-   `Value` → `measles_coverage`: percentage of 1-year-olds who received the first dose of a measles-containing vaccine (MCV1)
 
 ```{r}
 measles_clean <- measles_raw |>
-  mutate(
-    measles_coverage = as.numeric(str_extract(Value, "^[0-9.]+"))
-  ) |>
   select(
     country_code = SpatialDimValueCode,
     country = Location,
     region = ParentLocation,
     year = Period,
-    measles_coverage
+    measles_coverage = FactValueNumeric
   )
 ```
 
-## Clean Stunting Data
+## Clean stunting data
+
+Variables kept:
+
+-   `SpatialDimValueCode` → `country_code`: ISO3 country code
+-   `Location` → `country`: country name
+-   `ParentLocation` → `region`: WHO region
+-   `Period` → `year`: the year assigned to the survey. Countries do not run nutrition surveys every year, so most countries only have data for some years.
+-   `Value` → `stunting_prevalence`: percentage of children under 5 whose height-for-age is more than 2 standard deviations below the WHO Child Growth Standards median
+-   `FactComments` → `fact_comments`: name of the survey the estimate comes from. It is kept because surveys spanning several years are assigned a single year, and the survey name shows the full period.
 
 ```{r}
 stunting_clean <- stunting_raw |>
-  mutate(
-    stunting_prevalence = as.numeric(str_extract(Value, "^[0-9.]+"))
-  ) |>
   select(
     country_code = SpatialDimValueCode,
     country = Location,
     region = ParentLocation,
     year = Period,
-    stunting_prevalence,
-    FactComments
+    stunting_prevalence = FactValueNumeric,
+    fact_comments = FactComments
   )
 ```
 
-## Store Cleaned Data
+## Save cleaned data
+
+Each cleaned table is saved as a tab-separated file in `data/` for `03_data_aug.qmd`.
 
 ```{r}
-write_tsv(mortality_clean, file = here("data/02_mortality_clean.tsv"))
-write_tsv(measles_clean, file = here("data/02_measles_clean.tsv"))
-write_tsv(stunting_clean, file = here("data/02_stunting_clean.tsv"))
+write_tsv(
+  x = mortality_clean,
+  file = here("data/02_dat_mortality.tsv")
+)
+
+write_tsv(
+  x = measles_clean,
+  file = here("data/02_dat_measles.tsv")
+)
+
+write_tsv(
+  x = stunting_clean,
+  file = here("data/02_dat_stunting.tsv")
+)
 ```
