@@ -170,8 +170,12 @@ ridge_data |>
 
 ```
 
+## Visualize data clustering among regions with PCA
+
+Clustering may appear when countries "behave" differently regarding the three considered variables (mortality under 5, measles vaccine coverage and stunting prevalence). Typical profiles can be made visible by maximizing distance between countries using Principal Components made from linear combinations of the three variables. Average data over the last two decades makes it easier as it increases the available data while operating at a coherent timeframe regarding international context.
+
 ```{r}
-{r}
+
 #Prepare auxilliary dataset with averaged values and relevant clustering info
 data_filtered <- dat_joined_inner %>%
   filter(year >= 2010) %>%
@@ -202,6 +206,6 @@ ggplot(scores, aes(x = PC1, y = PC2, color = region)) +
   geom_point(size = 2.5, alpha = 0.8) +
   stat_ellipse() +
   theme_minimal() +
-  labs(title = "PCA Score Plot", x = "PC1 (78.16%)", y = "PC2 (13.6%)", subtitle = "computed on averaged data per country on the 2010-2024 period", caption = "Data from WHO 2010-2024", color ="Region")
+  labs(title = "PCA Plot", x = "PC1 (78.16%)", y = "PC2 (13.6%)", subtitle = "computed on averaged data per country on the 2010-2024 period", caption = "Data from WHO 2010-2024", color ="Region")
 
 ```
