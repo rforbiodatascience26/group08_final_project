@@ -1,0 +1,96 @@
+---
+title: "03 - Augment Data"
+author: "Shirley Lois Gundugollu (s263753), Petros Gioutsos (s263499), Ana Valeria Garcia Lartigue (s263740), Lily-Rose Borgne (s254137), Grete Paat (s263483)"
+format: html
+editor: visual
+---
+
+In this step we combine the three cleaned datasets, matching rows on ISO3 country code and year. We make two versions:
+
+-   an inner join, which keeps only country-years with values for all three indicators. This complete table is used in `04_data_description.qmd` for describing the data and in `05_regression_model.qmd` for linear regression.
+-   a left join, which keeps every country-year in the measles data and adds mortality and stunting data where available. We use the measles table as the base, so the table covers every country and year with measles vaccination data. This table is used in `04_data_description.qmd` to describe regional medians and data coverage.
+
+## Load libraries
+
+```{r}
+library("tidyverse")
+library("here")
+```
+
+## Load data
+
+We read the three cleaned tables written by `02_clean.qmd`.
+
+```{r}
+#| message: false
+
+mortality_clean <- read_tsv(file = here("data/02_dat_mortality.tsv"))
+measles_clean <- read_tsv(file = here("data/02_dat_measles.tsv"))
+stunting_clean <- read_tsv(file = here("data/02_dat_stunting.tsv"))
+```
+
+## Perform inner join
+
+The tables are joined together, keeping only the rows where the ISO3 country code and the year variable match across all datasets. Country and region are already in the first table, so we drop them from the other tables to avoid duplicate columns. Stunting prevalence comes from surveys that are not carried out every year, so this table only contains country-years with a stunting survey, which makes it much smaller than the measles and mortality tables.
+
+```{r}
+dat_joined_inner <- mortality_clean |>
+  inner_join(
+    measles_clean |>
+      select(
+        -country,
+        -region
+      ),
+    by = c("country_code", "year")
+  ) |>
+  inner_join(
+    stunting_clean |>
+      select(
+        -country,
+        -region
+      ),
+    by = c("country_code", "year")
+  )
+```
+
+## Perform left join
+
+Every row from the measles table is kept. Mortality and stunting data are added where a matching ISO3 country code and year exists, otherwise they are `NA`. Country and region are already in the first table, so we drop them from the other tables to avoid duplicate columns.
+
+Mortality is missing for year 2025, and stunting prevalence is only available for survey years.
+
+```{r}
+dat_joined_left <- measles_clean |>
+  left_join(
+    mortality_clean |>
+      select(
+        -country,
+        -region
+      ),
+    by = c("country_code", "year")
+  ) |>
+  left_join(
+    stunting_clean |>
+      select(
+        -country,
+        -region
+      ),
+    by = c("country_code", "year")
+  )
+```
+
+## Save augmented data
+
+Both joined tables are saved in `data/` for the description and modelling steps.
+
+```{r}
+write_tsv(
+  x = dat_joined_inner,
+  file = here("data/03_dat_aug_inner.tsv")
+)
+
+write_tsv(
+  x = dat_joined_left,
+  file = here("data/03_dat_aug_left.tsv")
+)
+```
