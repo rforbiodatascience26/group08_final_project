@@ -4,6 +4,10 @@ format: html
 editor: visual
 ---
 
+# 01 - Load Data
+
+This document gets the raw files uploaded to Google Drive, because direct downloads from WHO would have been out of scope for this course.
+
 ## Load libraries
 
 ```{r}
@@ -13,7 +17,7 @@ library("tidyverse")
 library("here")
 ```
 
-## Raw Data Loading
+## Load Raw Data
 
 ```{r}
 #| message: false

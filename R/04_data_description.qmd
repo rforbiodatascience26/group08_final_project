@@ -1,9 +1,10 @@
 ---
-title: "04_descriptive_stats"
+title: "04 - Describe Data"
 format: html
-editor_options: 
-  chunk_output_type: console
+editor: visual
 ---
+
+# 04 - Describe Data
 
 ## Library loading
 
@@ -88,7 +89,7 @@ To get an overview of the data available for analysis, the number of countries, 
 
 To see how the data points are shared between datasets, each data point was defined as a country-year, and a Venn diagram was made to show how many country-years are found in which datasets. The data points found in all three datasets are the ones being used for further analysis.
 
-Finally, a heatmap was made to show how coverage is distributed over time and across WHO regions. 
+Finally, a heatmap was made to show how coverage is distributed over time and across WHO regions.
 
 ```{r}
 # Simple description of the data found

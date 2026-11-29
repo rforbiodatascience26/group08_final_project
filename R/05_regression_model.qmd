@@ -1,7 +1,10 @@
 ---
 title: "05 - Linear Regression"
 format: html
+editor: visual
 ---
+
+# 05 - Linear Regression
 
 ## Library Loading
 

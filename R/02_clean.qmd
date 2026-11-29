@@ -1,7 +1,10 @@
 ---
 title: "02 - Clean Data"
 format: html
+editor: visual
 ---
+
+# 02 - Clean Data
 
 ## Library Loading
 
