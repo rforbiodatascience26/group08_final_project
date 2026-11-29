@@ -28,16 +28,16 @@ inner_df <- read_tsv(file = here("data/03_dat_aug_inner.tsv"))
 left_df <- read_tsv(file = here("data/03_dat_aug_left.tsv"))
 ```
 
-## Medians by region throughout the decades
+## Medians by region 
 
-To describe the current situation across regions, each country's data was summarised over the years from 1950-2020. For every country, the median under-5 mortality rate, measles vaccine coverage, and stunting prevalence across the available years were calculated, giving one value per country.
+To describe the current situation across regions, each country's data was summarised over the years from 2000 onward, as this is the starting year where all datasets start converging. For every country, the median under-5 mortality rate, measles vaccine coverage, and stunting prevalence across the available years were calculated, giving one value per country.
 
-By using the median, the influence of single unusual years is reduced and sparse data, like stunting prevalence, is used to describe the decade. The country values were also summarised by region, including the number of countries with missing data for each variable.
+By using the median, the influence of single unusual years is reduced. The country values were also summarised by region, including the number of countries with missing data for each variable.
 
 ```{r}
 # Info presented in a tidy table
 left_df |>
-  filter(between(year, 1950, 2020)) |>
+  filter(between(year, 2000, 2025)) |>
   group_by(country_code, region) |>
   summarise(Mortality_rate = median(mortality_rate, na.rm = TRUE),
             Measles_coverage = median(measles_coverage, na.rm = TRUE),
@@ -49,7 +49,7 @@ left_df |>
 
 # Median per country
 country_medians <- left_df |>
-  filter(between(year, 1950, 2020)) |>
+  filter(between(year, 2000, 2025)) |>
   group_by(country_code, region) |>
   summarise(Mortality_rate = median(mortality_rate, na.rm = TRUE),
             Measles_coverage = median(measles_coverage, na.rm = TRUE),
