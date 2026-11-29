@@ -1,11 +1,11 @@
 ---
-title: "04_descriptive_stats"
+title: "04 - Describe Data"
+author: "Shirley Lois Gundugollu (s263753), Petros Gioutsos (s263499), Ana Valeria Garcia Lartigue (s263740), Lily-Rose Borgne (s254137), Grete Paat (s263483)"
 format: html
-editor_options: 
-  chunk_output_type: console
+editor: visual
 ---
 
-## Library loading
+## Load libraries
 
 ```{r}
 library("tidyverse")
@@ -24,6 +24,11 @@ library("VennDiagram")
 To describe the data for analysis, both joined data frames are loaded for further exploration.
 
 ```{r}
+#| message: false
+
+mortality_clean <- read_tsv(file = here("data/02_dat_mortality.tsv"))
+measles_clean <- read_tsv(file = here("data/02_dat_measles.tsv"))
+stunting_clean <- read_tsv(file = here("data/02_dat_stunting.tsv"))
 inner_df <- read_tsv(file = here("data/03_dat_aug_inner.tsv"))
 left_df <- read_tsv(file = here("data/03_dat_aug_left.tsv"))
 ```
@@ -88,7 +93,7 @@ To get an overview of the data available for analysis, the number of countries, 
 
 To see how the data points are shared between datasets, each data point was defined as a country-year, and a Venn diagram was made to show how many country-years are found in which datasets. The data points found in all three datasets are the ones being used for further analysis.
 
-Finally, a heatmap was made to show how coverage is distributed over time and across WHO regions. 
+Finally, a heatmap was made to show how coverage is distributed over time and across WHO regions.
 
 ```{r}
 # Simple description of the data found

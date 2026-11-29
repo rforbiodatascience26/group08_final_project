@@ -1,14 +1,16 @@
 ---
 title: "05 - Linear Regression"
+author: "Shirley Lois Gundugollu (s263753), Petros Gioutsos (s263499), Ana Valeria Garcia Lartigue (s263740), Lily-Rose Borgne (s254137), Grete Paat (s263483)"
 format: html
+editor: visual
 ---
 
-## Library Loading
+## Load libraries
 
 ```{r}
-library(tidyverse)
-library(here)
-library(broom)
+library("tidyverse")
+library("here")
+library("broom")
 ```
 
 ## Load Data
