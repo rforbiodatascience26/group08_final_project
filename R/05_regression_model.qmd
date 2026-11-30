@@ -13,7 +13,7 @@ library("here")
 library("broom")
 ```
 
-## Load Data
+## Load data
 
 ```{r}
 dat_aug <- read_tsv(file = here("data/03_dat_aug_inner.tsv"))
@@ -103,7 +103,7 @@ mortality_coef_plot <- mortality_model_tidy |>
 mortality_coef_plot
 ```
 
-## Store Results
+## Save results
 
 ```{r}
 ggsave(filename = here("results/05_key_plot_1.png"),

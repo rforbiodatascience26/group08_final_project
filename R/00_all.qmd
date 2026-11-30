@@ -1,0 +1,90 @@
+---
+title: "00 - Run All"
+author: "Shirley Lois Gundugollu (s263753), Petros Gioutsos (s263499), Ana Valeria Garcia Lartigue (s263740), Lily-Rose Borgne (s254137), Grete Paat (s263483)"
+format: html
+editor: visual
+---
+
+This document runs the whole project from start to end. It first renders each step as its own HTML file in `results/`, and then includes all steps below, so the full analysis can be read as one report. Each step reads its input from `data/`, so the objects of one step are removed before the next step starts, to keep memory use low.
+
+# Render all steps
+
+## Load libraries
+
+```{r}
+#| message: false
+library("tidyverse")
+library("here")
+library("quarto")
+```
+
+## Render each step
+
+Each step is rendered separately with `quarto_render()`, so `results/` also contains one HTML file per step. The output folder and the self-contained HTML files are set in `R/_quarto.yml`.
+
+```{r}
+#| output: false
+sub_documents <- c(
+  "01_load.qmd",
+  "02_clean.qmd",
+  "03_data_aug.qmd",
+  "04_data_description.qmd",
+  "05_regression_model.qmd"
+)
+
+walk(
+  .x = here("R", sub_documents),
+  .f = quarto_render
+)
+```
+
+```{r}
+#| include: false
+rm(list = ls())
+```
+
+# 01 - Load Data
+
+{{< include 01_load.qmd >}}
+
+```{r}
+#| include: false
+rm(list = ls())
+```
+
+# 02 - Clean Data
+
+{{< include 02_clean.qmd >}}
+
+```{r}
+#| include: false
+rm(list = ls())
+```
+
+# 03 - Augment Data
+
+{{< include 03_data_aug.qmd >}}
+
+```{r}
+#| include: false
+rm(list = ls())
+```
+
+# 04 - Describe Data
+
+{{< include 04_data_description.qmd >}}
+
+```{r}
+#| include: false
+rm(list = ls())
+```
+
+# 05 - Linear Regression
+
+{{< include 05_regression_model.qmd >}}
+
+---
+# repeated at the end of the document, because the metadata of the
+# included documents would otherwise replace this title
+title: "00 - Run All"
+---
