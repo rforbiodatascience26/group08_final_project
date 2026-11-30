@@ -186,17 +186,28 @@ Vaccination coverage vs. child mortality by stunting level
 
 ## Discussion
 
-- **Both factors matter:** higher measles coverage goes with lower under-5
-  mortality, and more stunting with higher mortality. Together they explain
-  about 65% of the variation.
-- **Stunting helps explain differences between countries:** South-East Asia and
-  Europe both have over 90% coverage, but South-East Asia has much more
-  stunting and higher mortality.
-- **The PCA shows the same pattern:** one main axis where all three indicators
-  move together.
-- **Limitations:** this is an association, not a causal effect. Income and
-  healthcare access aren't included, repeated years from the same country are
-  treated as independent, and stunting only exists for survey years.
+:::: {.columns}
+
+::: {.column width="50%"}
+**Answer: yes, both correlate**
+
+- Higher measles coverage → lower mortality
+- More stunting → higher mortality
+- Both hold in one model
+- Same coverage, more stunting → higher mortality
+- PCA: one shared axis
+:::
+
+::: {.column width="50%"}
+**Limitations**
+
+- Correlation, not causation
+- No income or healthcare data
+- Repeated country-years treated as independent
+- Stunting only in survey years
+:::
+
+::::
 
 ## Questions? {.center}
 
