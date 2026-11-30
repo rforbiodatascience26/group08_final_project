@@ -1,6 +1,6 @@
 ---
 title: "Exploring Worldwide Child Under-Five Mortality"
-subtitle: "R for Bio Data Science · Group 08"
+subtitle: "R for Bio Data Science - Group 08"
 author:
   - "Lily-Rose Borgne (s254137)"
   - "Petros Gioutsos (s263499)"
@@ -91,7 +91,7 @@ dat_joined_inner <- mortality_clean |>
 :::: {.columns}
 
 ::: {.column width="55%"}
-![](../results/04_coverage_heatmap.png)
+![](../results/04_coverage_heatmap.png){width="85%"}
 
 - **Mortality:** from the 1930s–50s
 - **Measles:** from 2000
@@ -99,7 +99,7 @@ dat_joined_inner <- mortality_clean |>
 :::
 
 ::: {.column width="45%"}
-![](../results/04_venn_diagram.png)
+![](../results/04_venn_diagram.png){width="68%"}
 
 - Mortality is the biggest dataset (~13,300 data points)
 - All stunting data points overlap with mortality
@@ -113,7 +113,7 @@ dat_joined_inner <- mortality_clean |>
 :::: {.columns}
 
 ::: {.column width="60%"}
-![](../results/04_medians_boxplot.png)
+![](../results/04_medians_boxplot.png){width="85%"}
 :::
 
 ::: {.column width="40%"}
