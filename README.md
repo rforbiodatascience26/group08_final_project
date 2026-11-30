@@ -66,8 +66,8 @@ Open the project in RStudio and render `R/00_all.qmd`. It renders each step to `
 
 *To be written by the whole group, covering everyone's use of AI during the project:*
 
--   **Tools:**
--   **Purpose:**
--   **Scope:**
--   **Verification:**
--   **Impact:**
+-   **Tools:** Claude Sonnet 5.5
+-   **Purpose:** The LLM was used for helping with the implementation of title, subtitle, and caption for the "06_regression_model" plot/
+-   **Scope:** Limited to the visualisation code for the mortality forest plot (title, subtitle, caption)
+-   **Verification:** Visual confirmation of the plot by the group members
+-   **Impact:** Aesthetic impact only, by improving the visualization
