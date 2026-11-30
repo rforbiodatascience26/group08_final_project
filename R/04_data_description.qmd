@@ -257,6 +257,7 @@ ggsave(filename = here("results/04_venn_diagram.png"),
        width = 6,
        height = 6,
        dpi = 300)
+
 ggsave(filename = here("results/04_medians_boxplot.png"),
        plot = medians_boxplot,
        width = 8,
