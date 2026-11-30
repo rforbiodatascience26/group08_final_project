@@ -5,6 +5,8 @@ format: html
 editor: visual
 ---
 
+In this step we describe the data before the analysis. We first look at coverage: how many countries, years and values each indicator has, and how the three datasets overlap. We then compare the indicators between WHO regions, using one median value per country, and use a principal component analysis (PCA) to see whether countries cluster by region.
+
 ## Load libraries
 
 ```{r}
@@ -21,7 +23,7 @@ library("VennDiagram")
 
 ## Load data
 
-To describe the data for analysis, both joined data frames are loaded for further exploration.
+The three cleaned tables from `02_clean.qmd` are used to show the coverage of each dataset. The two joined tables from `03_data_aug.qmd` are used for the regional comparison (left join) and the PCA (inner join).
 
 ```{r}
 #| message: false
@@ -33,193 +35,284 @@ inner_df <- read_tsv(file = here("data/03_dat_aug_inner.tsv"))
 left_df <- read_tsv(file = here("data/03_dat_aug_left.tsv"))
 ```
 
-## Medians by region 
-
-To describe the current situation across regions, each country's data was summarised over the years from 2000 onward, as this is the starting year where all datasets start converging. For every country, the median under-5 mortality rate, measles vaccine coverage, and stunting prevalence across the available years were calculated, giving one value per country.
-
-By using the median, the influence of single unusual years is reduced. The country values were also summarised by region, including the number of countries with missing data for each variable.
-
-```{r}
-# Info presented in a tidy table
-left_df |>
-  filter(between(year, 2000, 2025)) |>
-  group_by(country_code, region) |>
-  summarise(Mortality_rate = median(mortality_rate, na.rm = TRUE),
-            Measles_coverage = median(measles_coverage, na.rm = TRUE),
-            Stunting_prevalence = median(stunting_prevalence, na.rm = TRUE)) |> 
-            ungroup() |>
-  mutate(who_region = factor(region)) |>
-  table1(x = formula(~ Mortality_rate + Measles_coverage + Stunting_prevalence | who_region),
-         data = _)
-
-# Median per country
-country_medians <- left_df |>
-  filter(between(year, 2000, 2025)) |>
-  group_by(country_code, region) |>
-  summarise(Mortality_rate = median(mortality_rate, na.rm = TRUE),
-            Measles_coverage = median(measles_coverage, na.rm = TRUE),
-            Stunting_prevalence = median(stunting_prevalence, na.rm = TRUE)) |>
-  ungroup() |>
-  pivot_longer(cols = c(Mortality_rate,
-                        Measles_coverage,
-                        Stunting_prevalence),
-               names_to = "variable",
-               values_to = "value") |>
-  drop_na(value) |>
-  mutate(variable = str_replace(variable, "_", " "))
-
-# Boxplot of country medians per region
-country_medians |>
-  ggplot(aes(x = value,
-             y = fct_rev(region),
-             fill = region)) +
-  geom_boxplot(alpha = 0.5,
-               outlier.shape = NA) +
-  geom_jitter(height = 0.2,
-              size = 1,
-              alpha = 0.6) +
-  scale_fill_viridis_d(guide = "none") +
-  facet_wrap(~ variable, scales = "free_x") +
-  labs(title = "Country medians by WHO region",
-       x = "Median value per country",
-       y = NULL) +
-  theme_minimal() +
-  theme(plot.title = element_text(hjust = 0.5))
-```
-
 ## Data coverage
 
-To get an overview of the data available for analysis, the number of countries, the range of years and the number of values for each variable were first counted.
+Before comparing the indicators, we check how much data is available and how the three datasets overlap.
 
-To see how the data points are shared between datasets, each data point was defined as a country-year, and a Venn diagram was made to show how many country-years are found in which datasets. The data points found in all three datasets are the ones being used for further analysis.
+### Countries and years covered
 
-Finally, a heatmap was made to show how coverage is distributed over time and across WHO regions.
+The left-joined table is used to count the number of countries and the first and last year covered.
 
 ```{r}
-# Simple description of the data found
 left_df |>
-  summarise(countries = n_distinct(country_code),
-            first_year = min(year),
-            last_year = max(year))
+  summarise(
+    countries = n_distinct(country_code),
+    first_year = min(year),
+    last_year = max(year)
+  )
+```
 
-# Number of values per variable
+### Number of values per indicator
+
+For each indicator, the number of country-years with a value is counted. Stunting has far fewer values than the other two indicators, because it is only measured in survey years.
+
+```{r}
 left_df |>
-  pivot_longer(cols = c(mortality_rate,
-                        measles_coverage,
-                        stunting_prevalence),
-               names_to = "variable",
-               values_to = "value") |>
+  pivot_longer(
+    cols = c(
+      mortality_rate,
+      measles_coverage,
+      stunting_prevalence
+    ),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
   drop_na(value) |>
   count(variable)
+```
 
-# Which country-year appears in which dataset
-coverage_data <- bind_rows(mortality_clean |> 
-                             select(country_code, year) |> 
-                             mutate(dataset = "Mortality"),
-                           measles_clean |> 
-                             select(country_code, year) |> 
-                             mutate(dataset = "Measles"),
-                           stunting_clean |> 
-                             select(country_code, year) |> 
-                             mutate(dataset = "Stunting"))
+### Overlap between datasets
 
-# Region of each country
+Each data point is defined as a country-year. The Venn diagram shows how many country-years are found in each dataset and in each combination of datasets. The country-years found in all three datasets are the ones used for the analysis.
+
+```{r}
+# one id per country-year in each dataset
+mortality_venn <- mortality_clean |>
+  mutate(venn_name = str_c(country_code, year, sep = "_")) |>
+  pull(venn_name)
+
+measles_venn <- measles_clean |>
+  mutate(venn_name = str_c(country_code, year, sep = "_")) |>
+  pull(venn_name)
+
+stunting_venn <- stunting_clean |>
+  mutate(venn_name = str_c(country_code, year, sep = "_")) |>
+  pull(venn_name)
+```
+
+```{r}
+venn_plot <- venn.diagram(
+  x = list(
+    Mortality = mortality_venn,
+    Measles = measles_venn,
+    Stunting = stunting_venn
+  ),
+  filename = NULL,
+  fill = c("#440154", "#21908C", "#FDE725"),
+  alpha = 0.3,
+  main.fontfamily = "sans",
+  main.fontface = "bold",
+  fontfamily = "sans",
+  cex = 1,
+  cat.cex = 1,
+  cat.fontfamily = "sans",
+  cat.fontface = "bold",
+  cat.pos = c(-20, 20, 180),
+  cat.dist = c(0.05, 0.05, 0.05),
+  main = "Available data points in each dataset")
+grid::grid.newpage()
+grid::grid.draw(venn_plot)
+```
+
+### Coverage per region and year
+
+The heatmap shows, for each WHO region and year, the share of the region's countries that have data in each dataset.
+
+```{r}
+# which country-year appears in which dataset
+coverage_data <- bind_rows(
+  mortality_clean |>
+    select(country_code, year) |>
+    mutate(dataset = "Mortality"),
+  measles_clean |>
+    select(country_code, year) |>
+    mutate(dataset = "Measles"),
+  stunting_clean |>
+    select(country_code, year) |>
+    mutate(dataset = "Stunting"))
+
+# region of each country
 region_info <- left_df |>
   count(country_code, region) |>
   select(country_code, region)
 
-# Heatmap of data coverage per region and year
+# number of countries per region
 region_sizes <- region_info |>
   count(region, name = "n_countries")
+```
 
+```{r}
 coverage_data |>
   left_join(region_info, by = "country_code") |>
   drop_na(region) |>
   count(year, dataset, region) |>
   left_join(region_sizes, by = "region") |>
   mutate(share = n / n_countries * 100) |>
-  ggplot(aes(x = year,
-             y = region,
-             fill = share)) +
+  ggplot(aes(
+    x = year,
+    y = region,
+    fill = share)
+  ) +
   geom_tile() +
   scale_fill_viridis_c(limits = c(0, 100)) +
   facet_wrap(~ dataset, ncol = 1) +
-  labs(title = "Share of countries with data per year by WHO region",
-       x = "Year",
-       y = NULL,
-       fill = "% of countries") +
+  labs(
+    title = "Share of countries with data per year by WHO region",
+    x = "Year",
+    y = NULL,
+    fill = "% of countries"
+  ) +
   theme_minimal() +
   theme(plot.title = element_text(hjust = 0.5))
-
-# Venn Diagram for shared data points
-mortality_venn <- mortality_clean |> 
-  mutate(venn_name = str_c(country_code, year, sep = "_")) |> 
-  pull(venn_name)
-
-measles_venn <- measles_clean |> 
-  mutate(venn_name = str_c(country_code, year, sep = "_")) |> 
-  pull(venn_name)
-
-stunting_venn <- stunting_clean |> 
-  mutate(venn_name = str_c(country_code, year, sep = "_")) |> 
-  pull(venn_name)
-
-venn_plot <- venn.diagram(x = list(Mortality = mortality_venn,
-                                   Measles = measles_venn,
-                                   Stunting = stunting_venn),
-                          filename = NULL,
-                          fill = c("#440154", "#21908C", "#FDE725"),
-                          alpha = 0.3,
-                          main.fontfamily = "sans",
-                          main.fontface = "bold",
-                          fontfamily = "sans",
-                          cex = 1,
-                          cat.cex = 1,
-                          cat.fontfamily = "sans",
-                          cat.fontface = "bold",
-                          cat.pos = c(-20, 20, 180),
-                          cat.dist = c(0.05, 0.05, 0.05),
-                          main = "Available data points in each dataset")
-grid::grid.newpage()
-grid::grid.draw(venn_plot)
 ```
 
-## Visualize data clustering among regions with PCA
+## Indicators by region
 
-Clustering may appear when countries "behave" differently regarding the three considered variables (mortality under 5, measles vaccine coverage and stunting prevalence). Typical profiles can be made visible by maximizing distance between countries using Principal Components made from linear combinations of the three variables. Average data over the last two decades makes it easier as it increases the available data while operating at a coherent timeframe regarding international context.
+To compare the regions, each country's data is summarised over the years from 2000 onwards, when the measles data starts and all three datasets overlap. For every country, the median under-5 mortality rate, measles vaccine coverage and stunting prevalence across the available years are calculated, giving one value per country. Using the median reduces the influence of single unusual years.
+
+### Medians per region
+
+The country medians are summarised per WHO region, including the number of countries with missing data for each indicator.
 
 ```{r}
+left_df |>
+  filter(between(year, 2000, 2025)) |>
+  group_by(country_code, region) |>
+  summarise(
+    Mortality_rate = median(mortality_rate, na.rm = TRUE),
+    Measles_coverage = median(measles_coverage, na.rm = TRUE),
+    Stunting_prevalence = median(stunting_prevalence, na.rm = TRUE)
+  ) |>
+  ungroup() |>
+  mutate(who_region = factor(region)) |>
+  table1(x = formula(~ Mortality_rate + Measles_coverage + Stunting_prevalence | who_region),
+         data = _)
+```
 
-#Prepare auxilliary dataset with averaged values and relevant clustering info
-data_filtered <- dat_joined_inner %>%
-  filter(year >= 2010) %>%
-  group_by(country_code, region) %>%
+### Distribution of country medians
+
+The boxplot shows the spread of the country medians within each region, with one point per country.
+
+```{r}
+# one median per country and indicator, in long format for plotting
+country_medians <- left_df |>
+  filter(between(year, 2000, 2025)) |>
+  group_by(country_code, region) |>
+  summarise(
+    Mortality_rate = median(mortality_rate, na.rm = TRUE),
+    Measles_coverage = median(measles_coverage, na.rm = TRUE),
+    Stunting_prevalence = median(stunting_prevalence, na.rm = TRUE)
+  ) |>
+  ungroup() |>
+  pivot_longer(
+    cols = c(
+      Mortality_rate,
+      Measles_coverage,
+      Stunting_prevalence
+    ),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  drop_na(value) |>
+  mutate(variable = str_replace(variable, "_", " "))
+```
+
+```{r}
+country_medians |>
+  ggplot(aes(
+    x = value,
+    y = fct_rev(region),
+    fill = region
+  )) +
+  geom_boxplot(
+    alpha = 0.5,
+    outlier.shape = NA
+  ) +
+  geom_jitter(
+    height = 0.2,
+    size = 1,
+    alpha = 0.6
+  ) +
+  scale_fill_viridis_d(guide = "none") +
+  facet_wrap(
+    ~ variable,
+    scales = "free_x"
+  ) +
+  labs(
+    title = "Country medians by WHO region",
+    x = "Median value per country",
+    y = NULL
+  ) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+```
+
+## Visualise data clustering among regions with PCA
+
+Clustering may appear when countries "behave" differently regarding the three considered variables (mortality under 5, measles vaccine coverage and stunting prevalence). Typical profiles can be made visible by maximising distance between countries using Principal Components made from linear combinations of the three variables. Averaging each country's data from 2010 onwards makes this easier, as it increases the available data while keeping a coherent time frame regarding the international context.
+
+### Prepare the data
+
+For each country, the three indicators are averaged over the years from 2010 onwards, and only the indicator columns are kept for the PCA.
+
+```{r}
+# average each country's values from 2010 onwards
+data_filtered <- dat_joined_inner |>
+  filter(year >= 2010) |>
+  group_by(country_code, region) |>
   summarise(
     avg_mortality = mean(mortality_rate, na.rm = TRUE),
     avg_measles = mean(measles_coverage, na.rm = TRUE),
     avg_stunt = mean(stunting_prevalence, na.rm = TRUE)
-  ) %>%
+  ) |>
   na.omit()
 
-#Prepare auxilliary dataset to compute PCA on
-data_pca <- data_filtered %>% 
-  ungroup %>% 
+# keep only the three indicators for the PCA
+data_pca <- data_filtered |>
+  ungroup() |>
   select(avg_mortality, avg_measles, avg_stunt)
+```
 
+### Fit the PCA
+
+The PCA is fitted on centred and scaled values, so all three indicators contribute equally regardless of their units. The summary shows the variance explained by each component, and the loadings show how much each indicator contributes to each component.
+
+```{r}
 pca_res <- prcomp(data_pca, center = TRUE, scale. = TRUE)
 summary(pca_res)
 
-#Print loadings of each variable for each Principal Component
+# print loadings of each variable for each Principal Component
 loadings <- pca_res$rotation
 print(loadings)
+```
 
-#Add region information to show clusters as ellipses
-scores$region <- data_filtered$region 
+### PCA plot
 
-ggplot(scores, aes(x = PC1, y = PC2, color = region)) +
-  geom_point(size = 2.5, alpha = 0.8) +
+Each point is a country, coloured by WHO region, with an ellipse for each region.
+
+```{r}
+# add region information to show clusters as ellipses
+scores$region <- data_filtered$region
+
+ggplot(
+  scores,
+  aes(
+    x = PC1,
+    y = PC2,
+    color = region
+  )) +
+  geom_point(
+    size = 2.5,
+    alpha = 0.8
+  ) +
   stat_ellipse() +
   theme_minimal() +
-  labs(title = "PCA Plot", x = "PC1 (78.16%)", y = "PC2 (13.6%)", subtitle = "computed on averaged data per country on the 2010-2024 period", caption = "Data from WHO 2010-2024", color ="Region")
-
+  labs(
+    title = "PCA Plot",
+    x = "PC1 (78.16%)",
+    y = "PC2 (13.6%)",
+    subtitle = "computed on averaged data per country on the 2010-2024 period",
+    caption = "Data from WHO 2010-2024",
+    color ="Region"
+  )
 ```

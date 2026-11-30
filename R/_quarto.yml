@@ -1,0 +1,10 @@
+# Quarto settings for all documents in R/
+# - output-dir: rendered HTML files are written to results/
+# - embed-resources: each HTML file is self-contained, so it works on its own
+project:
+  type: default
+  output-dir: ../results
+
+format:
+  html:
+    embed-resources: true

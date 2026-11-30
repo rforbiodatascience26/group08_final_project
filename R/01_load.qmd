@@ -5,7 +5,7 @@ format: html
 editor: visual
 ---
 
-The first step in this project is downloading the data files used for the analyses. This document gets the raw files uploaded to Google Drive, because direct downloads from WHO would have been out of scope for this course due to its technical complexity.
+In this step we download the raw data files used for the analyses. The files are retrieved from Google Drive, because downloading them directly from WHO is technically complex and out of scope for this course.
 
 ## Load libraries
 
