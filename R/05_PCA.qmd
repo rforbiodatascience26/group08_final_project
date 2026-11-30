@@ -5,7 +5,7 @@ format: html
 editor: visual
 ---
 
-Clustering may appear when countries "behave" differently regarding the three considered variables (mortality under 5, measles vaccine coverage and stunting prevalence). Typical profiles can be made visible by maximising distance between countries using Principal Components made from linear combinations of the three variables. Averaging each country's data from 2010 onwards makes this easier, as it increases the available data while keeping a coherent time frame regarding the international context.
+Clustering may appear when countries "behave" differently regarding the three considered variables (mortality under 5, measles vaccine coverage and stunting prevalence). Typical profiles can be made visible by maximizing distance between countries using Principal Components made from linear combinations of the three variables. Averaging each country's data from 2010 onwards makes this easier, as it increases the available data while keeping a coherent time frame regarding the international context.
 
 ## Load libraries and data
 
@@ -52,7 +52,7 @@ data_pca <- data_filtered |>
 
 ## Fit the PCA
 
-The PCA is fitted on centred and scaled values, so all three indicators contribute equally regardless of their units. The summary shows the variance explained by each component, and the loadings show how much each indicator contributes to each component.
+The PCA is fitted on centered and scaled values, so all three indicators contribute equally regardless of their units. The summary shows the variance explained by each component, and the loadings show how much each indicator contributes to each component.
 
 ```{r}
 pca_res <- data_pca |>
