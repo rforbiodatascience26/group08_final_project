@@ -71,7 +71,7 @@ mortality_clean <- mortality_raw |>
 **Joining** on ISO3 code and year
 
 - **Inner join:** only entries common to all three datasets
-- **Left join:** keeps all measles entries
+- **Left join:** keeps all mortality entries
 
 ```r
 dat_joined_inner <- mortality_clean |>
