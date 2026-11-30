@@ -29,7 +29,7 @@ dat_left <- read_tsv(
 )
 ```
 
-## Check the data 
+## Check the data
 
 ```{r}
 
