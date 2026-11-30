@@ -112,5 +112,6 @@ ggsave(filename = here("results/05_key_plot_1.png"),
        plot = mortality_coef_plot,
        width = 7,
        height = 4,
-       dpi = 300)
+       dpi = 300,
+       bg = "white")
 ```
