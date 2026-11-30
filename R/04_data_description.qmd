@@ -45,11 +45,9 @@ The left-joined table is used to count the number of countries and the first and
 
 ```{r}
 left_df |>
-  summarise(
-    countries = n_distinct(country_code),
-    first_year = min(year),
-    last_year = max(year)
-  )
+  summarise(countries = n_distinct(country_code),
+            first_year = min(year),
+            last_year = max(year))
 ```
 
 ### Number of values per indicator
@@ -58,15 +56,11 @@ For each indicator, the number of country-years with a value is counted. Stuntin
 
 ```{r}
 left_df |>
-  pivot_longer(
-    cols = c(
-      mortality_rate,
-      measles_coverage,
-      stunting_prevalence
-    ),
-    names_to = "variable",
-    values_to = "value"
-  ) |>
+  pivot_longer(cols = c(mortality_rate,
+                        measles_coverage,
+                        stunting_prevalence),
+               names_to = "variable",
+               values_to = "value") |>
   drop_na(value) |>
   count(variable)
 ```
@@ -77,16 +71,15 @@ The heatmap shows, for each WHO region and year, the share of the region's count
 
 ```{r}
 # which country-year appears in which dataset
-coverage_data <- bind_rows(
-  mortality_clean |>
+coverage_data <- bind_rows(mortality_clean |>
     select(country_code, year) |>
-    mutate(dataset = "Mortality"),
-  measles_clean |>
-    select(country_code, year) |>
-    mutate(dataset = "Measles"),
-  stunting_clean |>
-    select(country_code, year) |>
-    mutate(dataset = "Stunting"))
+      mutate(dataset = "Mortality"),
+    measles_clean |>
+      select(country_code, year) |>
+      mutate(dataset = "Measles"),
+    stunting_clean |>
+      select(country_code, year) |>
+      mutate(dataset = "Stunting"))
 
 # region of each country
 region_info <- left_df |>
@@ -100,34 +93,28 @@ region_sizes <- region_info |>
 
 ```{r}
 coverage_heatmap <- coverage_data |>
-  left_join(region_info, by = "country_code") |>
+  left_join(region_info, 
+            by = "country_code") |>
   drop_na(region) |>
-  count(year, dataset, region) |>
-  left_join(region_sizes, by = "region") |>
+  count(year, 
+        dataset, 
+        region) |>
+  left_join(region_sizes, 
+            by = "region") |>
   mutate(share = n / n_countries * 100) |>
-  ggplot(aes(
-    x = year,
-    y = region,
-    fill = share)
-  ) +
+  ggplot(aes(x = year,
+             y = region,
+             fill = share)) +
   geom_tile() +
   scale_fill_viridis_c(limits = c(0, 100)) +
-  facet_wrap(~ dataset, ncol = 1) +
-  labs(
-    title = "Share of countries with data per year by WHO region",
-    x = "Year",
-    y = NULL,
-    fill = "% of countries"
-  ) +
+  facet_wrap(~ dataset, 
+             ncol = 1) +
+  labs(title = "Share of countries with data per year by WHO region",
+       x = "Year",
+       y = NULL,
+       fill = "% of countries") +
   theme_minimal() +
   theme(plot.title = element_text(hjust = 0.5))
-
-ggsave(filename = here("results/04_coverage_heatmap.png"),
-       plot = coverage_heatmap,
-       width = 8,
-       height = 7,
-       dpi = 300)
-
 ```
 
 ### Overlap between datasets
@@ -137,46 +124,43 @@ Each data point is defined as a country-year. The Venn diagram shows how many co
 ```{r}
 # one id per country-year in each dataset
 mortality_venn <- mortality_clean |>
-  mutate(venn_name = str_c(country_code, year, sep = "_")) |>
+  mutate(venn_name = str_c(country_code,
+                           year,
+                           sep = "_")) |>
   pull(venn_name)
 
 measles_venn <- measles_clean |>
-  mutate(venn_name = str_c(country_code, year, sep = "_")) |>
+  mutate(venn_name = str_c(country_code,
+                           year,
+                           sep = "_")) |>
   pull(venn_name)
 
 stunting_venn <- stunting_clean |>
-  mutate(venn_name = str_c(country_code, year, sep = "_")) |>
+  mutate(venn_name = str_c(country_code, 
+                           year, 
+                           sep = "_")) |>
   pull(venn_name)
 ```
 
 ```{r}
-venn_plot <- venn.diagram(
-  x = list(
-    Mortality = mortality_venn,
-    Measles = measles_venn,
-    Stunting = stunting_venn
-  ),
-  filename = NULL,
-  fill = c("#440154", "#21908C", "#FDE725"),
-  alpha = 0.3,
-  main.fontfamily = "sans",
-  main.fontface = "bold",
-  fontfamily = "sans",
-  cex = 1,
-  cat.cex = 1,
-  cat.fontfamily = "sans",
-  cat.fontface = "bold",
-  cat.pos = c(-20, 20, 180),
-  cat.dist = c(0.05, 0.05, 0.05),
-  main = "Available data points in each dataset")
+venn_plot <- venn.diagram(x = list(Mortality = mortality_venn,
+                                   Measles = measles_venn,
+                                   Stunting = stunting_venn),
+                          filename = NULL,
+                          fill = c("#440154", "#21908C", "#FDE725"),
+                          alpha = 0.3,
+                          main.fontfamily = "sans",
+                          main.fontface = "bold",
+                          fontfamily = "sans",
+                          cex = 1,
+                          cat.cex = 1,
+                          cat.fontfamily = "sans",
+                          cat.fontface = "bold",
+                          cat.pos = c(-20, 20, 180),
+                          cat.dist = c(0.05, 0.05, 0.05),
+                          main = "Available data points in each dataset")
 grid::grid.newpage()
 grid::grid.draw(venn_plot)
-
-ggsave(filename = here("results/04_venn_diagram.png"),
-       plot = venn_plot,
-       width = 6,
-       height = 6,
-       dpi = 300)
 ```
 
 ## Indicators by region
@@ -189,13 +173,17 @@ The country medians are summarised per WHO region, including the number of count
 
 ```{r}
 left_df |>
-  filter(between(year, 2000, 2025)) |>
-  group_by(country_code, region) |>
-  summarise(
-    Mortality_rate = median(mortality_rate, na.rm = TRUE),
-    Measles_coverage = median(measles_coverage, na.rm = TRUE),
-    Stunting_prevalence = median(stunting_prevalence, na.rm = TRUE)
-  ) |>
+  filter(between(year,
+                 2000,
+                 2025)) |>
+  group_by(country_code,
+           region) |>
+  summarise(Mortality_rate = median(mortality_rate,
+                                    na.rm = TRUE),
+            Measles_coverage = median(measles_coverage,
+                                      na.rm = TRUE),
+            Stunting_prevalence = median(stunting_prevalence,
+                                         na.rm = TRUE)) |>
   ungroup() |>
   mutate(who_region = factor(region)) |>
   table1(x = formula(~ Mortality_rate + Measles_coverage + Stunting_prevalence | who_region),
@@ -209,25 +197,27 @@ The boxplot shows the spread of the country medians within each region, with one
 ```{r}
 # one median per country and indicator
 country_medians <- left_df |>
-  filter(between(year, 2000, 2025)) |>
-  group_by(country_code, region) |>
-  summarise(
-    Mortality_rate = median(mortality_rate, na.rm = TRUE),
-    Measles_coverage = median(measles_coverage, na.rm = TRUE),
-    Stunting_prevalence = median(stunting_prevalence, na.rm = TRUE)
-  ) |>
+  filter(between(year,
+                 2000,
+                 2025)) |>
+  group_by(country_code,
+           region) |>
+  summarise(Mortality_rate = median(mortality_rate,
+                                    na.rm = TRUE),
+            Measles_coverage = median(measles_coverage,
+                                      na.rm = TRUE),
+            Stunting_prevalence = median(stunting_prevalence,
+                                         na.rm = TRUE)) |>
   ungroup() |>
-  pivot_longer(
-    cols = c(
-      Mortality_rate,
-      Measles_coverage,
-      Stunting_prevalence
-    ),
-    names_to = "variable",
-    values_to = "value"
-  ) |>
+  pivot_longer(cols = c(Mortality_rate,
+                        Measles_coverage,
+                        Stunting_prevalence),
+               names_to = "variable",
+               values_to = "value") |>
   drop_na(value) |>
-  mutate(variable = str_replace(variable, "_", " "))
+  mutate(variable = str_replace(variable,
+                                "_",
+                                " "))
 ```
 
 ```{r}
@@ -250,7 +240,23 @@ medians_boxplot <- country_medians |>
   theme(plot.title = element_text(hjust = 0.5))
 
 medians_boxplot
+```
 
+### Saving data
+
+```{r}
+
+ggsave(filename = here("results/04_coverage_heatmap.png"),
+       plot = coverage_heatmap,
+       width = 8,
+       height = 7,
+       dpi = 300)
+
+ggsave(filename = here("results/04_venn_diagram.png"),
+       plot = venn_plot,
+       width = 6,
+       height = 6,
+       dpi = 300)
 ggsave(filename = here("results/04_medians_boxplot.png"),
        plot = medians_boxplot,
        width = 8,
