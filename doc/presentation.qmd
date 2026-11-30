@@ -13,8 +13,7 @@ format:
     slide-number: true
     footer: "R for Bio Data Science · Group 08"
     theme: default
-editor_options: 
-  chunk_output_type: console
+    smaller: true
 ---
 
 ## Introduction
@@ -22,16 +21,14 @@ editor_options:
 :::: {.columns}
 
 ::: {.column width="50%"}
-Thomas Peebles and John Enders isolated the measles virus in 1954. The first
-measles vaccine was licensed in 1963, and an improved vaccine developed by
-Maurice Hilleman and colleagues began to be distributed in 1968.
+- Measles vaccine first licensed in 1963
+- Measles is a risk for children under 5
 
 :::
 
 ::: {.column width="50%"}
-Undernutrition underlies a large share of all child deaths: children who are
-chronically undernourished are more vulnerable to the diseases that vaccines
-protect against (Black et al., 2013).
+- Undernutrition is a cause of child deaths
+- Chronic undernourishment makes children more vulnerable to diseases
 
 :::
 
@@ -119,7 +116,7 @@ dat_joined_inner <- mortality_clean |>
 ![](../results/04_medians_boxplot.png)
 :::
 
-::: {.column width="35%"}
+::: {.column width="40%"}
 - **Data coverage:** big variation between regions, and a different number
   of countries per region
 - **Africa:** highest mortality and lowest coverage
@@ -153,7 +150,40 @@ dat_joined_inner <- mortality_clean |>
 
 ## Results: PCA
 
-![](../results/05_pca_plot.png){fig-align="center" width="75%"}
+Regional variation in vaccination and child health
+
+:::: {.columns}
+
+::: {.column width="65%"}
+![](../results/05_pca_plot.png)
+:::
+
+::: {.column width="35%"}
+- PC1 (78.16%) and PC2 (13.6%) together explain 91.76% of the total variation
+- Regional clustering and overlap indicate similarities and differences in
+  health indicator profiles across WHO regions
+:::
+
+::::
+
+## Results: vaccination vs. mortality
+
+Vaccination coverage vs. child mortality by stunting level
+
+:::: {.columns}
+
+::: {.column width="65%"}
+![](../results/07_mcvg_vs_child_mortality.png)
+:::
+
+::: {.column width="35%"}
+- Higher measles vaccination coverage is generally associated with lower
+  under-five mortality
+- The relationship varies across stunting levels, with high-stunting countries
+  showing higher mortality overall
+:::
+
+::::
 
 ## Discussion
 
