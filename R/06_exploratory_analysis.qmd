@@ -1,0 +1,196 @@
+---
+title: "06 - Exploratory Analysis"
+author: "Shirley Lois Gundugollu (s263753), Petros Gioutsos (s263499), Ana Valeria Garcia Lartigue (s263740), Lily-Rose Borgne (s254137), Grete Paat (s263483)"
+format: html
+editor: visual
+---
+
+## Load libraries
+
+```{r}
+library(tidyverse)
+library(here)
+```
+
+## Load the augmented datasets
+
+```{r}
+
+# Load the inner-joined dataset
+dat_inner <- read_tsv(
+  file = here("data/03_dat_aug_inner.tsv"),
+  show_col_types = FALSE
+)
+
+# Load the left-joined dataset
+dat_left <- read_tsv(
+  file = here("data/03_dat_aug_left.tsv"),
+  show_col_types = FALSE
+)
+```
+
+## Check the data 
+
+```{r}
+
+# Check the dimensions of each dataset
+dim(dat_inner)
+dim(dat_left)
+
+# Check the column names
+names(dat_inner)
+names(dat_left)
+
+# Check for duplicate country-year combinations
+duplicates_inner <- dat_inner |>
+  count(country_code, year) |>
+  filter(n > 1)
+
+duplicates_left <- dat_left |>
+  count(country_code, year) |>
+  filter(n > 1)
+
+# Confirm that there are no duplicate country-year observations
+stopifnot(
+  nrow(duplicates_inner) == 0,
+  nrow(duplicates_left) == 0
+)
+```
+
+## Measles coverage vs. mortality by stunting level
+
+```{r}
+plot1_data <- dat_inner |>
+  drop_na(
+    measles_coverage,
+    mortality_rate,
+    stunting_prevalence
+  ) |>
+  filter(mortality_rate > 0) |>
+  mutate(
+    stunting_group = cut_number(
+      stunting_prevalence,
+      n = 3,
+      labels = c(
+        "Low stunting",
+        "Medium stunting",
+        "High stunting"
+      )
+    )
+  )
+
+plot1 <- plot1_data |>
+  ggplot(
+    aes(
+      x = measles_coverage,
+      y = mortality_rate,
+      colour = stunting_group
+    )
+  ) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(
+    method = "lm",
+    se = TRUE
+  ) +
+  scale_y_log10() +
+  labs(
+    title = "Measles vaccination coverage and under-five mortality",
+    x = "Measles vaccine coverage (%)",
+    y = "Under-five mortality (log scale)",
+    colour = "Stunting level",
+    caption = "Data from WHO Global Health Observatory"
+  ) +
+  theme_minimal()
+
+plot1
+```
+
+## Save results
+
+```{r}
+
+ggsave(
+  filename = here("results/06_mcvg_vs_child_mortality.png"),
+  plot = plot1,
+  width = 8,
+  height = 6,
+  dpi = 300
+)
+
+```
+
+## Largest changes in measles coverage (2000-2024)
+
+```{r}
+dat_change <- dat_left |>
+  filter(year %in% c(2000, 2024)) |>
+  select(
+    country_code,
+    country,
+    region,
+    year,
+    measles_coverage
+  ) |>
+  pivot_wider(
+    id_cols = c(country_code, country, region),
+    names_from = year,
+    values_from = measles_coverage,
+    names_prefix = "y"
+  ) |>
+  drop_na(y2000, y2024) |>
+  mutate(
+    change = y2024 - y2000
+  ) |>
+  slice_max(
+    order_by = abs(change),
+    n = 25,
+    with_ties = FALSE
+  ) |>
+  mutate(
+    country = fct_reorder(country, change)
+  )
+
+plot2 <- dat_change |>
+  ggplot(
+    aes(y = country)
+  ) +
+  geom_segment(
+    aes(
+      x = y2000,
+      xend = y2024,
+      yend = country
+    ),
+    colour = "grey60"
+  ) +
+  geom_point(
+    aes(x = y2000),
+    colour = "orange",
+    size = 3
+  ) +
+  geom_point(
+    aes(x = y2024),
+    colour = "steelblue",
+    size = 3
+  ) +
+  labs(
+    x = "Measles vaccine coverage (%)",
+    y = NULL,
+    title = "Largest changes in coverage, 2000 (orange) to 2024 (blue)",
+    caption = "Data from WHO Global Health Observatory"
+  ) +
+  theme_minimal()
+
+plot2
+```
+
+## Save results
+
+```{r}
+ggsave(
+  filename = here("results/06_measles_coverage.png"),
+  plot = plot2,
+  width = 10,
+  height = 8,
+  dpi = 300
+)
+```
