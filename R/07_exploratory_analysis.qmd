@@ -105,20 +105,6 @@ plot1 <- plot1_data |>
 plot1
 ```
 
-## Save results
-
-```{r}
-
-ggsave(
-  filename = here("results/07_mcvg_vs_child_mortality.png"),
-  plot = plot1,
-  width = 8,
-  height = 6,
-  dpi = 300
-)
-
-```
-
 ## Largest changes in measles coverage (2000-2024)
 
 ```{r}
@@ -191,6 +177,14 @@ ggsave(
   plot = plot2,
   width = 10,
   height = 8,
+  dpi = 300
+)
+
+ggsave(
+  filename = here("results/07_mcvg_vs_child_mortality.png"),
+  plot = plot1,
+  width = 8,
+  height = 6,
   dpi = 300
 )
 ```
