@@ -37,11 +37,9 @@ if( !dir.exists(raw_dir) ){
 }
 if( !file.exists(str_c(raw_dir, data_file)) ){
   # download data
-  download.file(
-    url = data_url,
-    destfile = str_c(raw_dir, data_file),
-    mode = "wb"
-  )
+  download.file(url = data_url,
+                destfile = str_c(raw_dir, data_file),
+                mode = "wb")
 }
 ```
 
@@ -50,8 +48,7 @@ if( !file.exists(str_c(raw_dir, data_file)) ){
 The three CSV files are extracted from the zip file into `data/_raw/`, where `02_clean.qmd` reads them.
 
 ```{r}
-unzip(
-  zipfile = str_c(raw_dir, data_file),
-  exdir = raw_dir
-)
+unzip(zipfile = str_c(raw_dir,
+                      data_file),
+      exdir = raw_dir)
 ```
