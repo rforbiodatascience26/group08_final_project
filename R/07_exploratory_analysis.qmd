@@ -1,5 +1,5 @@
 ---
-title: "06 - Exploratory Analysis"
+title: "07 - Exploratory Analysis"
 author: "Shirley Lois Gundugollu (s263753), Petros Gioutsos (s263499), Ana Valeria Garcia Lartigue (s263740), Lily-Rose Borgne (s254137), Grete Paat (s263483)"
 format: html
 editor: visual
@@ -110,7 +110,7 @@ plot1
 ```{r}
 
 ggsave(
-  filename = here("results/06_mcvg_vs_child_mortality.png"),
+  filename = here("results/07_mcvg_vs_child_mortality.png"),
   plot = plot1,
   width = 8,
   height = 6,
@@ -187,7 +187,7 @@ plot2
 
 ```{r}
 ggsave(
-  filename = here("results/06_measles_coverage.png"),
+  filename = here("results/07_measles_coverage.png"),
   plot = plot2,
   width = 10,
   height = 8,
