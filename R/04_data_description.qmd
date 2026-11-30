@@ -71,6 +71,65 @@ left_df |>
   count(variable)
 ```
 
+### Coverage per region and year
+
+The heatmap shows, for each WHO region and year, the share of the region's countries that have data in each dataset.
+
+```{r}
+# which country-year appears in which dataset
+coverage_data <- bind_rows(
+  mortality_clean |>
+    select(country_code, year) |>
+    mutate(dataset = "Mortality"),
+  measles_clean |>
+    select(country_code, year) |>
+    mutate(dataset = "Measles"),
+  stunting_clean |>
+    select(country_code, year) |>
+    mutate(dataset = "Stunting"))
+
+# region of each country
+region_info <- left_df |>
+  count(country_code, region) |>
+  select(country_code, region)
+
+# number of countries per region
+region_sizes <- region_info |>
+  count(region, name = "n_countries")
+```
+
+```{r}
+coverage_heatmap <- coverage_data |>
+  left_join(region_info, by = "country_code") |>
+  drop_na(region) |>
+  count(year, dataset, region) |>
+  left_join(region_sizes, by = "region") |>
+  mutate(share = n / n_countries * 100) |>
+  ggplot(aes(
+    x = year,
+    y = region,
+    fill = share)
+  ) +
+  geom_tile() +
+  scale_fill_viridis_c(limits = c(0, 100)) +
+  facet_wrap(~ dataset, ncol = 1) +
+  labs(
+    title = "Share of countries with data per year by WHO region",
+    x = "Year",
+    y = NULL,
+    fill = "% of countries"
+  ) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+
+ggsave(filename = here("/net/pupil1/home/people/s263740/projects/group08_final_project/results/04_coverage_heatmap.png"),
+       plot = coverage_heatmap,
+       width = 8,
+       height = 7,
+       dpi = 300)
+
+```
+
 ### Overlap between datasets
 
 Each data point is defined as a country-year. The Venn diagram shows how many country-years are found in each dataset and in each combination of datasets. The country-years found in all three datasets are the ones used for the analysis.
@@ -112,58 +171,12 @@ venn_plot <- venn.diagram(
   main = "Available data points in each dataset")
 grid::grid.newpage()
 grid::grid.draw(venn_plot)
-```
 
-### Coverage per region and year
-
-The heatmap shows, for each WHO region and year, the share of the region's countries that have data in each dataset.
-
-```{r}
-# which country-year appears in which dataset
-coverage_data <- bind_rows(
-  mortality_clean |>
-    select(country_code, year) |>
-    mutate(dataset = "Mortality"),
-  measles_clean |>
-    select(country_code, year) |>
-    mutate(dataset = "Measles"),
-  stunting_clean |>
-    select(country_code, year) |>
-    mutate(dataset = "Stunting"))
-
-# region of each country
-region_info <- left_df |>
-  count(country_code, region) |>
-  select(country_code, region)
-
-# number of countries per region
-region_sizes <- region_info |>
-  count(region, name = "n_countries")
-```
-
-```{r}
-coverage_data |>
-  left_join(region_info, by = "country_code") |>
-  drop_na(region) |>
-  count(year, dataset, region) |>
-  left_join(region_sizes, by = "region") |>
-  mutate(share = n / n_countries * 100) |>
-  ggplot(aes(
-    x = year,
-    y = region,
-    fill = share)
-  ) +
-  geom_tile() +
-  scale_fill_viridis_c(limits = c(0, 100)) +
-  facet_wrap(~ dataset, ncol = 1) +
-  labs(
-    title = "Share of countries with data per year by WHO region",
-    x = "Year",
-    y = NULL,
-    fill = "% of countries"
-  ) +
-  theme_minimal() +
-  theme(plot.title = element_text(hjust = 0.5))
+ggsave(filename = here("/net/pupil1/home/people/s263740/projects/group08_final_project/results/04_venn_diagram.png"),
+       plot = venn_plot,
+       width = 6,
+       height = 6,
+       dpi = 300)
 ```
 
 ## Indicators by region
@@ -194,7 +207,7 @@ left_df |>
 The boxplot shows the spread of the country medians within each region, with one point per country.
 
 ```{r}
-# one median per country and indicator, in long format for plotting
+# one median per country and indicator
 country_medians <- left_df |>
   filter(between(year, 2000, 2025)) |>
   group_by(country_code, region) |>
@@ -218,34 +231,34 @@ country_medians <- left_df |>
 ```
 
 ```{r}
-country_medians |>
-  ggplot(aes(
-    x = value,
-    y = fct_rev(region),
-    fill = region
-  )) +
-  geom_boxplot(
-    alpha = 0.5,
-    outlier.shape = NA
-  ) +
-  geom_jitter(
-    height = 0.2,
-    size = 1,
-    alpha = 0.6
-  ) +
+# Boxplot of country medians per region
+medians_boxplot <- country_medians |>
+  ggplot(aes(x = value,
+             y = fct_rev(region),
+             fill = region)) +
+  geom_boxplot(alpha = 0.5,
+               outlier.shape = NA) +
+  geom_jitter(height = 0.2,
+              size = 1,
+              alpha = 0.6) +
   scale_fill_viridis_d(guide = "none") +
-  facet_wrap(
-    ~ variable,
-    scales = "free_x"
-  ) +
-  labs(
-    title = "Country medians by WHO region",
-    x = "Median value per country",
-    y = NULL
-  ) +
+  facet_wrap(~ variable, scales = "free_x") +
+  labs(title = "Country medians by WHO region",
+       x = "Median value per country",
+       y = NULL) +
   theme_minimal() +
   theme(plot.title = element_text(hjust = 0.5))
+
+medians_boxplot
+
+ggsave(filename = here("/net/pupil1/home/people/s263740/projects/group08_final_project/results/04_medians_boxplot.png"),
+       plot = medians_boxplot,
+       width = 8,
+       height = 6,
+       dpi = 300)
 ```
+
+
 
 ## Visualise data clustering among regions with PCA
 
