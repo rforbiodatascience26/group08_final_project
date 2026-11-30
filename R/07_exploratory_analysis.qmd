@@ -8,8 +8,8 @@ editor: visual
 ## Load libraries
 
 ```{r}
-library(tidyverse)
-library(here)
+library("tidyverse")
+library("here")
 ```
 
 ## Load the augmented datasets
