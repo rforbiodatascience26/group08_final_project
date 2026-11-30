@@ -95,20 +95,14 @@ dat_joined_inner <- mortality_clean |>
 
 :::: {.columns}
 
-::: {.column width="55%"}
-![](../results/04_coverage_heatmap.png){width="85%"}
+::: {.column width="60%"}
+![](../results/04_coverage_heatmap.png){width="90%"}
 
-- **Mortality:** from the 1930s–50s
-- **Measles:** from 2000
-- **Stunting:** occasional surveys
 :::
 
-::: {.column width="45%"}
-![](../results/04_venn_diagram.png){width="68%"}
+::: {.column width="40%"}
+![](../results/04_venn_diagram.png){width="90%"}
 
-- Mortality is the biggest dataset (~13,300 data points)
-- All stunting data points overlap with mortality
-- **847 data points** have all three variables
 :::
 
 ::::
@@ -117,11 +111,11 @@ dat_joined_inner <- mortality_clean |>
 
 :::: {.columns}
 
-::: {.column width="60%"}
-![](../results/04_medians_boxplot.png){width="85%"}
+::: {.column width="75%"}
+![](../results/04_medians_boxplot.png){width="100%"}
 :::
 
-::: {.column width="40%"}
+::: {.column width="25%"}
 - **Data coverage:** big variation between regions and a different number of countries per region.
 - **Africa:** highest mortality and lowest coverage.
 - **Africa and South-East Asia:** the most stunting.
