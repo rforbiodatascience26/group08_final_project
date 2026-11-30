@@ -85,6 +85,12 @@ country_medians |>
        y = NULL) +
   theme_minimal() +
   theme(plot.title = element_text(hjust = 0.5))
+
+ggsave(filename = here("results/04_medians_boxplot.png"),
+       plot = medians_boxplot,
+       width = 8,
+       height = 6,
+       dpi = 300)
 ```
 
 ## Data coverage
@@ -151,6 +157,12 @@ coverage_data |>
   theme_minimal() +
   theme(plot.title = element_text(hjust = 0.5))
 
+ggsave(filename = here("results/04_coverage_heatmap.png"),
+       plot = coverage_heatmap,
+       width = 8,
+       height = 7,
+       dpi = 300)
+
 # Venn Diagram for shared data points
 mortality_venn <- mortality_clean |> 
   mutate(venn_name = str_c(country_code, year, sep = "_")) |> 
@@ -182,6 +194,12 @@ venn_plot <- venn.diagram(x = list(Mortality = mortality_venn,
                           main = "Available data points in each dataset")
 grid::grid.newpage()
 grid::grid.draw(venn_plot)
+
+ggsave(filename = here("results/04_venn_diagram.png"),
+       plot = venn_plot,
+       width = 6,
+       height = 6,
+       dpi = 300)
 ```
 
 ## Visualize data clustering among regions with PCA
