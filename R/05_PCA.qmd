@@ -1,0 +1,103 @@
+---
+title: "05_PCA"
+author: "Shirley Lois Gundugollu (s263753), Petros Gioutsos (s263499), Ana Valeria Garcia Lartigue (s263740), Lily-Rose Borgne (s254137), Grete Paat (s263483)"
+format: html
+editor: visual
+---
+
+Clustering may appear when countries "behave" differently regarding the three considered variables (mortality under 5, measles vaccine coverage and stunting prevalence). Typical profiles can be made visible by maximising distance between countries using Principal Components made from linear combinations of the three variables. Averaging each country's data from 2010 onwards makes this easier, as it increases the available data while keeping a coherent time frame regarding the international context.
+
+## Load libraries and data
+
+```{r}
+#| message: false
+
+library("tidyverse")
+library("broom")
+library("here")
+```
+
+## Load data
+
+```{r}
+#| message: false
+ 
+dat_joined_inner <- read_tsv(file = here("data/03_dat_aug_inner.tsv"))
+```
+
+## Prepare the data
+
+For each country, the three indicators are averaged over 2010–2024, and only the indicator columns are kept for the PCA.
+
+```{r}
+#| message: false
+# average each country's values over 2010–2024
+data_filtered <- dat_joined_inner |>
+  filter(between(year, 2010, 2024)) |>
+  group_by(country_code, region) |>
+  summarise(avg_mortality = mean(mortality_rate, na.rm = TRUE),
+            avg_measles = mean(measles_coverage, na.rm = TRUE),
+            avg_stunt = mean(stunting_prevalence, na.rm = TRUE)) |>
+  ungroup() |>
+  drop_na()
+
+# number of countries included in the PCA
+data_filtered |>
+  count()
+
+# keep only the three indicators for the PCA
+data_pca <- data_filtered |>
+  select(avg_mortality, avg_measles, avg_stunt)
+```
+
+## Fit the PCA
+
+The PCA is fitted on centred and scaled values, so all three indicators contribute equally regardless of their units. The summary shows the variance explained by each component, and the loadings show how much each indicator contributes to each component.
+
+```{r}
+pca_res <- data_pca |>
+  prcomp(center = TRUE, scale. = TRUE)
+
+# variance explained by each component
+summary(pca_res)
+
+# loadings of each variable for each principal component
+pca_res |>
+  pluck("rotation")
+```
+
+## PCA plot
+
+Each point is a country, coloured by WHO region, with an ellipse for each region.
+
+```{r}
+# add region information to show clusters as ellipses
+scores <- pca_res |>
+  pluck("x") |>
+  as_tibble() |>
+  bind_cols(data_filtered)
+
+pca_plot <- scores |>
+  ggplot(aes(x = PC1,
+             y = PC2,
+             colour = region)) +
+  geom_point(size = 2.5,
+             alpha = 0.8) +
+  stat_ellipse() +
+  labs(title = "PCA Plot",
+       subtitle = "Computed on averaged data per country, 2010–2024",
+       caption = "Data from WHO 2010–2024",
+       x = "PC1 (78.16%)",
+       y = "PC2 (13.6%)",
+       colour = "Region") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+
+pca_plot
+
+ggsave(filename = here("results/05_pca_plot.png"),
+       plot = pca_plot,
+       width = 8,
+       height = 6,
+       dpi = 300)
+```
