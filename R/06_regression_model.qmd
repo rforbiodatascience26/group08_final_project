@@ -87,16 +87,17 @@ mortality_coef_plot <- mortality_model_tidy |>
   geom_errorbarh() +
   geom_point() +
   scale_y_discrete(labels = c(measles_coverage = "Measles Coverage",
-                               stunting_prevalence = "Stunting Prevalence")) +
+                              stunting_prevalence = "Stunting Prevalence")) +
   theme_minimal(base_size = 16) +
   theme(plot.title = element_text(hjust = 1)) +
   labs(x = "Estimates (95%CIs)",
        y = "",
        title = "Measles Vaccination Coverage and Stunting Prevalence\nAssociated with Under-Five Mortality",
-       caption = str_c("Effect sizes: measles coverage = ", measles_est,
-                        ", stunting prevalence = ", stunting_est),
-       subtitle = str_c("R^2 = ", r2_val)
-)
+       caption = str_c("Effect sizes: measles coverage = ",
+                       measles_est,
+                       ", stunting prevalence = ",
+                       stunting_est),
+       subtitle = str_c("R^2 = ", r2_val))
 
 mortality_coef_plot
 ```
