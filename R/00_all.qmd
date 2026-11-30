@@ -2,29 +2,58 @@
 title: "00 - Run All"
 author: "Shirley Lois Gundugollu (s263753), Petros Gioutsos (s263499), Ana Valeria Garcia Lartigue (s263740), Lily-Rose Borgne (s254137), Grete Paat (s263483)"
 format: html
-editor: visual
+editor: source
 ---
 
-This document runs the whole project from start to end. It first renders each step as its own HTML file in `results/`, and then includes all steps below, so the full analysis can be read as one report. Each step reads its input from `data/`, so the objects of one step are removed before the next step starts, to keep memory use low.
+This document runs the whole project from start to end.
 
-# Render all steps
-
-## Load libraries
+# Load libraries
 
 ```{r}
-#| message: false
+#| label: setup
+
+library("quarto")
 library("tidyverse")
 library("here")
-library("quarto")
 ```
 
-## Render each step
+# Include all Quarto files
 
-Each step is rendered separately with `quarto_render()`, so `results/` also contains one HTML file per step. The output folder and the self-contained HTML files are set in `R/_quarto.yml`.
+# 01 - Load Data
+
+{{< include 01_load.qmd >}}
+
+# 02 - Clean Data
+
+{{< include 02_clean.qmd >}}
+
+# 03 - Augment Data
+
+{{< include 03_data_aug.qmd >}}
+
+# 04 - Describe Data
+
+{{< include 04_data_description.qmd >}}
+
+# 05 - PCA
+
+{{< include 05_PCA.qmd >}}
+
+# 06 - Linear Regression
+
+{{< include 06_regression_model.qmd >}}
+
+# 07 - Exploratory Analysis
+
+{{< include 07_exploratory_analysis.qmd >}}
+
+# Render each step
+
+Each step is rendered separately with `quarto_render()`, so `results/` also contains one HTML file per step. The output folder and the self-contained HTML files are set directly in the render call below.
 
 ```{r}
 #| output: false
-sub_documents <- c(
+all_documents <- c(
   "01_load.qmd",
   "02_clean.qmd",
   "03_data_aug.qmd",
@@ -34,78 +63,24 @@ sub_documents <- c(
   "07_exploratory_analysis.qmd"
 )
 
+# write each step to results/ as a single self-contained HTML file
 walk(
-  .x = here("R", sub_documents),
-  .f = quarto_render
+  .x = here("R", all_documents),
+  .f = quarto_render,
+  quarto_args = c(
+    "--output-dir",
+    here("results"),
+    "-M",
+    "embed-resources:true"
+  )
 )
-```
 
-```{r}
-#| include: false
-rm(list = ls())
-```
-
-# 01 - Load Data
-
-{{< include 01_load.qmd >}}
-
-```{r}
-#| include: false
-rm(list = ls())
-```
-
-# 02 - Clean Data
-
-{{< include 02_clean.qmd >}}
-
-```{r}
-#| include: false
-rm(list = ls())
-```
-
-# 03 - Augment Data
-
-{{< include 03_data_aug.qmd >}}
-
-```{r}
-#| include: false
-rm(list = ls())
-```
-
-# 04 - Describe Data
-
-{{< include 04_data_description.qmd >}}
-
-```{r}
-#| include: false
-rm(list = ls())
-```
-
-# 05 - PCA
-
-{{< include 05_PCA.qmd >}}
-
-```{r}
-#| include: false
-rm(list = ls())
-```
-
-# 06 - Linear Regression
-
-```{r}
-#| include: false
-rm(list = ls())
-```
-
-# 07 - Exploratory Analysis
-
-```{r}
-#| include: false
-rm(list = ls())
+quarto_render(input = here("doc/presentation.qmd"))
 ```
 
 ---
 # repeated at the end of the document, because the metadata of the
-# included documents would otherwise replace this title
+# included documents would otherwise replace this title and format
 title: "00 - Run All"
+format: html
 ---
