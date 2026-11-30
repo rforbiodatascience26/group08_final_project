@@ -63,6 +63,24 @@ mortality_model |>
 ## Visualise
 
 ```{r}
+# Extract the r2 from the model.
+r2_val <- mortality_model_glance |> 
+  pull(r.squared) |> 
+  round(3)
+
+# Extract effect size for measles immunization.
+measles_est <- mortality_model_tidy |> 
+  filter(term == "measles_coverage") |> 
+  pull(estimate) |> 
+  round(3)
+
+# Extract effect sizes for stunting prevalence.
+stunting_est <- mortality_model_tidy |> 
+  filter(term == "stunting_prevalence") |> 
+  pull(estimate) |> 
+  round(3)
+
+# Plot 
 mortality_coef_plot <- mortality_model_tidy |>
   filter(term != "(Intercept)") |>
   ggplot(aes(x = estimate,
@@ -78,8 +96,11 @@ mortality_coef_plot <- mortality_model_tidy |>
   theme(plot.title = element_text(hjust = 1)) +
   labs(x = "Estimates (95%CIs)",
        y = "",
-       title = "Measles Vaccination Coverage and Stunting Prevalence\nAssociated with Under-Five Mortality",
-       caption = "Data from WHO Global Health Observatory (GHO)")
+       title = "Measles Vaccination Coverage and Stunting\nPrevalence Associated with Under-Five Mortality",
+       caption = str_c("Effect sizes: measles coverage = ", measles_est,
+                        ", stunting prevalence = ", stunting_est),
+       subtitle = str_c("R^2 = ", r2_val)
+)
 
 mortality_coef_plot
 ```
@@ -92,5 +113,5 @@ ggsave(filename = here("results/05_key_plot_1.png"),
        width = 7,
        height = 4,
        dpi = 300,
-       bg = )
+       bg = "white")
 ```
