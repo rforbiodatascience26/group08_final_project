@@ -4,7 +4,7 @@
 |------------|-----------------------------|-----------------|
 | s254137    | Lily-Rose Borgne            | *to add*        |
 | s263753    | Shirley Lois Gundugollu     | *to add*        |
-| s263499    | Petros Gioutsos             | *to add*        |
+| s263499    | Petros Gioutsos             | PetrosGioutsos  |
 | s263740    | Ana Valeria Garcia Lartigue | *to add*        |
 | s263483    | Grete Paat                  | *to add*        |
 
