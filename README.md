@@ -2,11 +2,11 @@
 
 | Student ID | Name                        | GitHub username |
 |------------|-----------------------------|-----------------|
-| s254137    | Lily-Rose Borgne            | *to add*        |
-| s263753    | Shirley Lois Gundugollu     | *to add*        |
+| s254137    | Lily-Rose Borgne            | Razorgaist      |
+| s263753    | Shirley Lois Gundugollu     | Shirleylois256  |
 | s263499    | Petros Gioutsos             | PetrosGioutsos  |
-| s263740    | Ana Valeria Garcia Lartigue | *to add*        |
-| s263483    | Grete Paat                  | *to add*        |
+| s263740    | Ana Valeria Garcia Lartigue | AnaValeriaG01   |
+| s263483    | Grete Paat                  | grepato         |
 
 Group 8 final project for the DTU course R for Bio Data Science (22160).
 
