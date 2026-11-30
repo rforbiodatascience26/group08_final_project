@@ -35,22 +35,14 @@ The tables are joined together, keeping only the rows where the ISO3 country cod
 
 ```{r}
 dat_joined_inner <- mortality_clean |>
-  inner_join(
-    measles_clean |>
-      select(
-        -country,
-        -region
-      ),
-    by = c("country_code", "year")
-  ) |>
-  inner_join(
-    stunting_clean |>
-      select(
-        -country,
-        -region
-      ),
-    by = c("country_code", "year")
-  )
+  inner_join(measles_clean |>
+               select(-country,
+                      -region),
+             by = c("country_code", "year")) |>
+  inner_join(stunting_clean |>
+               select(-country,
+                      -region),
+             by = c("country_code", "year"))
 ```
 
 ## Perform left join
@@ -61,22 +53,14 @@ Mortality is missing for year 2025, and stunting prevalence is only available fo
 
 ```{r}
 dat_joined_left <- measles_clean |>
-  left_join(
-    mortality_clean |>
-      select(
-        -country,
-        -region
-      ),
-    by = c("country_code", "year")
-  ) |>
-  left_join(
-    stunting_clean |>
-      select(
-        -country,
-        -region
-      ),
-    by = c("country_code", "year")
-  )
+  left_join(mortality_clean |>
+              select(-country,
+                     -region),
+            by = c("country_code", "year")) |>
+  left_join(stunting_clean |>
+              select(-country,
+                     -region),
+            by = c("country_code", "year"))
 ```
 
 ## Save augmented data
@@ -84,13 +68,9 @@ dat_joined_left <- measles_clean |>
 Both joined tables are saved in `data/` for the description and modelling steps.
 
 ```{r}
-write_tsv(
-  x = dat_joined_inner,
-  file = here("data/03_dat_aug_inner.tsv")
-)
+write_tsv(x = dat_joined_inner,
+          file = here("data/03_dat_aug_inner.tsv"))
 
-write_tsv(
-  x = dat_joined_left,
-  file = here("data/03_dat_aug_left.tsv")
-)
+write_tsv(x = dat_joined_left,
+          file = here("data/03_dat_aug_left.tsv"))
 ```
