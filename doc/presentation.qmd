@@ -24,12 +24,15 @@ format:
 - Measles vaccine first licensed in 1963
 - Measles is a risk for children under 5
 
+![Source: Wikipedia](images/RougeoleDP.jpg){width="60%"}
+
 :::
 
 ::: {.column width="50%"}
 - Undernutrition is a cause of child deaths
 - Chronic undernourishment makes children more vulnerable to diseases
 
+![Source: UNICEF](images/UN0594277.jpg){width="60%"}
 :::
 
 ::::
@@ -46,6 +49,8 @@ Data from the World Health Organization (WHO):
 | Under-5 mortality                | 39,345 × 34 | 1931–2024   |
 | Measles immunization coverage    | 5,051 × 34  | 2000–2025   |
 | Stunting prevalence              | 1,130 × 34  | 1983–2024   |
+
+![Source: WHO](images/WHO_logo.svg){width="20%"}
 
 ## Data wrangling
 
