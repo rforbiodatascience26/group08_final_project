@@ -183,3 +183,43 @@ venn_plot <- venn.diagram(x = list(Mortality = mortality_venn,
 grid::grid.newpage()
 grid::grid.draw(venn_plot)
 ```
+
+## Visualize data clustering among regions with PCA
+
+Clustering may appear when countries "behave" differently regarding the three considered variables (mortality under 5, measles vaccine coverage and stunting prevalence). Typical profiles can be made visible by maximizing distance between countries using Principal Components made from linear combinations of the three variables. Average data over the last two decades makes it easier as it increases the available data while operating at a coherent timeframe regarding international context.
+
+```{r}
+
+#Prepare auxilliary dataset with averaged values and relevant clustering info
+data_filtered <- dat_joined_inner %>%
+  filter(year >= 2010) %>%
+  group_by(country_code, region) %>%
+  summarise(
+    avg_mortality = mean(mortality_rate, na.rm = TRUE),
+    avg_measles = mean(measles_coverage, na.rm = TRUE),
+    avg_stunt = mean(stunting_prevalence, na.rm = TRUE)
+  ) %>%
+  na.omit()
+
+#Prepare auxilliary dataset to compute PCA on
+data_pca <- data_filtered %>% 
+  ungroup %>% 
+  select(avg_mortality, avg_measles, avg_stunt)
+
+pca_res <- prcomp(data_pca, center = TRUE, scale. = TRUE)
+summary(pca_res)
+
+#Print loadings of each variable for each Principal Component
+loadings <- pca_res$rotation
+print(loadings)
+
+#Add region information to show clusters as ellipses
+scores$region <- data_filtered$region 
+
+ggplot(scores, aes(x = PC1, y = PC2, color = region)) +
+  geom_point(size = 2.5, alpha = 0.8) +
+  stat_ellipse() +
+  theme_minimal() +
+  labs(title = "PCA Plot", x = "PC1 (78.16%)", y = "PC2 (13.6%)", subtitle = "computed on averaged data per country on the 2010-2024 period", caption = "Data from WHO 2010-2024", color ="Region")
+
+```
