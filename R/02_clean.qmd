@@ -45,16 +45,13 @@ Wrangling steps:
 mortality_clean <- mortality_raw |>
   # keep only both sexes, and not male / female
   filter(Dim1 == "Both sexes") |>
-  mutate(
-    mortality_rate = as.numeric(str_extract(Value, "^[0-9.]+"))
-  ) |>
-  select(
-    country_code = SpatialDimValueCode,
-    country = Location,
-    region = ParentLocation,
-    year = Period,
-    mortality_rate
-  )
+  mutate(mortality_rate = as.numeric(str_extract(Value,
+                                                 "^[0-9.]+"))) |>
+  select(country_code = SpatialDimValueCode,
+         country = Location,
+         region = ParentLocation,
+         year = Period,
+         mortality_rate)
 ```
 
 ## Clean measles data
@@ -73,16 +70,13 @@ Wrangling steps:
 
 ```{r}
 measles_clean <- measles_raw |>
-  mutate(
-    measles_coverage = as.numeric(str_extract(Value, "^[0-9.]+"))
-  ) |>
-  select(
-    country_code = SpatialDimValueCode,
-    country = Location,
-    region = ParentLocation,
-    year = Period,
-    measles_coverage
-  )
+  mutate(measles_coverage = as.numeric(str_extract(Value,
+                                                   "^[0-9.]+"))) |>
+  select(country_code = SpatialDimValueCode,
+         country = Location,
+         region = ParentLocation,
+         year = Period,
+         measles_coverage)
 ```
 
 ## Clean stunting data
@@ -102,17 +96,14 @@ Wrangling steps:
 
 ```{r}
 stunting_clean <- stunting_raw |>
-  mutate(
-    stunting_prevalence = as.numeric(str_extract(Value, "^[0-9.]+"))
-  ) |>
-  select(
-    country_code = SpatialDimValueCode,
-    country = Location,
-    region = ParentLocation,
-    year = Period,
-    stunting_prevalence,
-    fact_comments = FactComments
-  )
+  mutate(stunting_prevalence = as.numeric(str_extract(Value,
+                                                      "^[0-9.]+"))) |>
+  select(country_code = SpatialDimValueCode,
+         country = Location,
+         region = ParentLocation,
+         year = Period,
+         stunting_prevalence,
+         fact_comments = FactComments)
 ```
 
 ## Save cleaned data
@@ -120,18 +111,12 @@ stunting_clean <- stunting_raw |>
 Each cleaned table is saved as a tab-separated file in `data/` for `03_data_aug.qmd`.
 
 ```{r}
-write_tsv(
-  x = mortality_clean,
-  file = here("data/02_dat_mortality.tsv")
-)
+write_tsv(x = mortality_clean,
+          file = here("data/02_dat_mortality.tsv"))
 
-write_tsv(
-  x = measles_clean,
-  file = here("data/02_dat_measles.tsv")
-)
+write_tsv(x = measles_clean,
+          file = here("data/02_dat_measles.tsv"))
 
-write_tsv(
-  x = stunting_clean,
-  file = here("data/02_dat_stunting.tsv")
-)
+write_tsv(x = stunting_clean,
+          file = here("data/02_dat_stunting.tsv"))
 ```
