@@ -122,7 +122,7 @@ coverage_heatmap <- coverage_data |>
   theme_minimal() +
   theme(plot.title = element_text(hjust = 0.5))
 
-ggsave(filename = here("/net/pupil1/home/people/s263740/projects/group08_final_project/results/04_coverage_heatmap.png"),
+ggsave(filename = here("results/04_coverage_heatmap.png"),
        plot = coverage_heatmap,
        width = 8,
        height = 7,
@@ -172,7 +172,7 @@ venn_plot <- venn.diagram(
 grid::grid.newpage()
 grid::grid.draw(venn_plot)
 
-ggsave(filename = here("/net/pupil1/home/people/s263740/projects/group08_final_project/results/04_venn_diagram.png"),
+ggsave(filename = here("results/04_venn_diagram.png"),
        plot = venn_plot,
        width = 6,
        height = 6,
@@ -251,7 +251,7 @@ medians_boxplot <- country_medians |>
 
 medians_boxplot
 
-ggsave(filename = here("/net/pupil1/home/people/s263740/projects/group08_final_project/results/04_medians_boxplot.png"),
+ggsave(filename = here("results/04_medians_boxplot.png"),
        plot = medians_boxplot,
        width = 8,
        height = 6,
