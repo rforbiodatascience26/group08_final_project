@@ -92,7 +92,7 @@ mortality_coef_plot <- mortality_model_tidy |>
   theme(plot.title = element_text(hjust = 1)) +
   labs(x = "Estimates (95%CIs)",
        y = "",
-       title = "Measles Vaccination Coverage and Stunting       Prevalence\nAssociated with Under-Five Mortality",
+       title = "Measles Vaccination Coverage and Stunting Prevalence\nAssociated with Under-Five Mortality",
        caption = str_c("Effect sizes: measles coverage = ", measles_est,
                         ", stunting prevalence = ", stunting_est),
        subtitle = str_c("R^2 = ", r2_val)
@@ -104,10 +104,10 @@ mortality_coef_plot
 ## Save results
 
 ```{r}
-ggsave(filename = here("results/06_regression_model_1.png"),
+ggsave(filename = here("results/06_regression_model.png"),
        plot = mortality_coef_plot,
        width = 10,
-       height = 4.5,
+       height = 6,
        dpi = 300,
        bg = "white")
 ```
