@@ -112,19 +112,19 @@ dat_joined_inner <- mortality_clean |>
 
 :::: {.columns}
 
-::: {.column width="65%"}
+::: {.column width="60%"}
 ![](../results/04_medians_boxplot.png)
 :::
 
 ::: {.column width="40%"}
-- **Data coverage:** big variation between regions, and a different number
-  of countries per region
-- **Africa:** highest mortality and lowest coverage
-- **Africa and South-East Asia:** the most stunting
-- **Europe:** lowest mortality and stunting
+- **Data coverage:** big variation between regions and a different number of countries per region.
+- **Africa:** highest mortality and lowest coverage.
+- **Africa and South-East Asia:** the most stunting.
+- **Europe:** lowest mortality and stunting.
 :::
 
 ::::
+
 
 ## Results: multiple linear regression
 
