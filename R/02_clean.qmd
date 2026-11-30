@@ -53,7 +53,7 @@ mortality_clean <- mortality_raw |>
     country = Location,
     region = ParentLocation,
     year = Period,
-    mortality_rate = mortality_rate
+    mortality_rate
   )
 ```
 
@@ -81,7 +81,7 @@ measles_clean <- measles_raw |>
     country = Location,
     region = ParentLocation,
     year = Period,
-    measles_coverage = measles_coverage
+    measles_coverage
   )
 ```
 
@@ -110,7 +110,7 @@ stunting_clean <- stunting_raw |>
     country = Location,
     region = ParentLocation,
     year = Period,
-    stunting_prevalence = stunting_prevalence,
+    stunting_prevalence,
     fact_comments = FactComments
   )
 ```
