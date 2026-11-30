@@ -91,7 +91,7 @@ dat_joined_inner <- mortality_clean |>
 
 ::::
 
-## Data description: coverage
+## Data description: Coverage
 
 :::: {.columns}
 
@@ -107,7 +107,7 @@ dat_joined_inner <- mortality_clean |>
 
 ::::
 
-## Data description: regions
+## Data description: Regions
 
 :::: {.columns}
 
@@ -125,7 +125,7 @@ dat_joined_inner <- mortality_clean |>
 ::::
 
 
-## Results: multiple linear regression
+## Results: Multiple Linear Regression
 
 :::: {.columns}
 
@@ -165,7 +165,7 @@ Regional variation in vaccination and child health
 
 ::::
 
-## Results: vaccination vs. mortality
+## Results: Vaccination vs. Mortality
 
 Vaccination coverage vs. child mortality by stunting level
 
