@@ -1,0 +1,174 @@
+---
+title: "Exploring Worldwide Child Under-Five Mortality"
+subtitle: "R for Bio Data Science · Group 08"
+author:
+  - "Lily-Rose Borgne (s254137)"
+  - "Petros Gioutsos (s263499)"
+  - "Shirley Lois G. (s263753)"
+  - "Ana Valeria García (s263740)"
+  - "Grete Paat (s263483)"
+format:
+  revealjs:
+    embed-resources: true
+    slide-number: true
+    footer: "R for Bio Data Science · Group 08"
+    theme: default
+editor_options: 
+  chunk_output_type: console
+---
+
+## Introduction
+
+:::: {.columns}
+
+::: {.column width="50%"}
+Thomas Peebles and John Enders isolated the measles virus in 1954. The first
+measles vaccine was licensed in 1963, and an improved vaccine developed by
+Maurice Hilleman and colleagues began to be distributed in 1968.
+
+:::
+
+::: {.column width="50%"}
+Undernutrition underlies a large share of all child deaths: children who are
+chronically undernourished are more vulnerable to the diseases that vaccines
+protect against (Black et al., 2013).
+
+:::
+
+::::
+
+## Research question and data
+
+**Does measles immunization and stunting prevalence, as a marker of chronic
+undernutrition, correlate with under-five mortality?**
+
+Data from the World Health Organization (WHO):
+
+| Dataset                          | Dimensions  | Data range  |
+|----------------------------------|-------------|-------------|
+| Under-5 mortality                | 39,345 × 34 | 1931–2024   |
+| Measles immunization coverage    | 5,051 × 34  | 2000–2025   |
+| Stunting prevalence              | 1,130 × 34  | 1983–2024   |
+
+## Data wrangling
+
+:::: {.columns}
+
+::: {.column width="45%"}
+**Cleaning:** correct data types and select relevant variables
+
+```r
+mortality_clean <- mortality_raw |>
+  filter(Dim1 == "Both sexes") |>
+  mutate(mortality_rate = as.numeric(
+    str_extract(Value, "^[0-9.]+"))) |>
+  select(country_code = SpatialDimValueCode,
+         country = Location,
+         region = ParentLocation,
+         year = Period,
+         mortality_rate)
+```
+:::
+
+::: {.column width="55%"}
+**Joining** on ISO3 code and year
+
+- **Inner join:** only entries common to all three datasets
+- **Left join:** keeps all measles entries
+
+```r
+dat_joined_inner <- mortality_clean |>
+  inner_join(measles_clean |>
+               select(-country, -region),
+             by = c("country_code", "year")) |>
+  inner_join(stunting_clean |>
+               select(-country, -region),
+             by = c("country_code", "year"))
+```
+:::
+
+::::
+
+## Data description: coverage
+
+:::: {.columns}
+
+::: {.column width="55%"}
+![](../results/04_coverage_heatmap.png)
+
+- **Mortality:** from the 1930s–50s
+- **Measles:** from 2000
+- **Stunting:** occasional surveys
+:::
+
+::: {.column width="45%"}
+![](../results/04_venn_diagram.png)
+
+- Mortality is the biggest dataset (~13,300 data points)
+- All stunting data points overlap with mortality
+- **847 data points** have all three variables
+:::
+
+::::
+
+## Data description: regions
+
+:::: {.columns}
+
+::: {.column width="65%"}
+![](../results/04_medians_boxplot.png)
+:::
+
+::: {.column width="35%"}
+- **Data coverage:** big variation between regions, and a different number
+  of countries per region
+- **Africa:** highest mortality and lowest coverage
+- **Africa and South-East Asia:** the most stunting
+- **Europe:** lowest mortality and stunting
+:::
+
+::::
+
+## Results: multiple linear regression
+
+:::: {.columns}
+
+::: {.column width="55%"}
+![](../results/06_regression_model.png)
+:::
+
+::: {.column width="45%"}
+**Stunting prevalence: positive association**
+
+- Coefficient is positive and the CI lies above 0
+- Statistically significant positive association with mortality
+
+**Measles coverage: negative association**
+
+- Coefficient is negative and the CI lies below 0
+- Statistically significant negative association with mortality
+:::
+
+::::
+
+## Results: PCA
+
+![](../results/05_pca_plot.png){fig-align="center" width="75%"}
+
+## Discussion
+
+- **Both factors matter:** higher measles coverage goes with lower under-5
+  mortality, and more stunting with higher mortality. Together they explain
+  about 65% of the variation.
+- **Stunting helps explain differences between countries:** South-East Asia and
+  Europe both have over 90% coverage, but South-East Asia has much more
+  stunting and higher mortality.
+- **The PCA shows the same pattern:** one main axis where all three indicators
+  move together.
+- **Limitations:** this is an association, not a causal effect. Income and
+  healthcare access aren't included, repeated years from the same country are
+  treated as independent, and stunting only exists for survey years.
+
+## Questions? {.center}
+
+Thank you!

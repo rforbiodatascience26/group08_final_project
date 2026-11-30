@@ -29,7 +29,9 @@ sub_documents <- c(
   "02_clean.qmd",
   "03_data_aug.qmd",
   "04_data_description.qmd",
-  "05_regression_model.qmd"
+  "05_PCA.qmd",
+  "06_regression_model.qmd",
+  "07_exploratory_analysis.qmd"
 )
 
 walk(
@@ -79,9 +81,28 @@ rm(list = ls())
 rm(list = ls())
 ```
 
-# 05 - Linear Regression
+# 05 - PCA
 
-{{< include 05_regression_model.qmd >}}
+{{< include 05_PCA.qmd >}}
+
+```{r}
+#| include: false
+rm(list = ls())
+```
+
+# 06 - Linear Regression
+
+```{r}
+#| include: false
+rm(list = ls())
+```
+
+# 07 - Exploratory Analysis
+
+```{r}
+#| include: false
+rm(list = ls())
+```
 
 ---
 # repeated at the end of the document, because the metadata of the
