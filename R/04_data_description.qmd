@@ -99,7 +99,7 @@ region_sizes <- region_info |>
 ```
 
 ```{r}
-coverage_data |>
+coverage_heatmap <- coverage_data |>
   left_join(region_info, by = "country_code") |>
   drop_na(region) |>
   count(year, dataset, region) |>
@@ -207,7 +207,7 @@ left_df |>
 The boxplot shows the spread of the country medians within each region, with one point per country.
 
 ```{r}
-# one median per country and indicator, in long format for plotting
+# one median per country and indicator
 country_medians <- left_df |>
   filter(between(year, 2000, 2025)) |>
   group_by(country_code, region) |>
@@ -229,6 +229,36 @@ country_medians <- left_df |>
   drop_na(value) |>
   mutate(variable = str_replace(variable, "_", " "))
 ```
+
+```{r}
+# Boxplot of country medians per region
+medians_boxplot <- country_medians |>
+  ggplot(aes(x = value,
+             y = fct_rev(region),
+             fill = region)) +
+  geom_boxplot(alpha = 0.5,
+               outlier.shape = NA) +
+  geom_jitter(height = 0.2,
+              size = 1,
+              alpha = 0.6) +
+  scale_fill_viridis_d(guide = "none") +
+  facet_wrap(~ variable, scales = "free_x") +
+  labs(title = "Country medians by WHO region",
+       x = "Median value per country",
+       y = NULL) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+
+medians_boxplot
+
+ggsave(filename = here("/net/pupil1/home/people/s263740/projects/group08_final_project/results/04_medians_boxplot.png"),
+       plot = medians_boxplot,
+       width = 8,
+       height = 6,
+       dpi = 300)
+```
+
+
 
 ## Visualise data clustering among regions with PCA
 
